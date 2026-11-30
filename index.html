@@ -18,6 +18,12 @@ button{font-family:inherit;cursor:pointer;touch-action:manipulation;color:inheri
 button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 /* ---------- 바깥 화면(종이 지도 느낌) ---------- */
+.pychars{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pychars button{width:62px;height:62px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:3px}.pychars button.on{background:#FFCB57}.pychars img{width:100%;height:100%}
+.pym{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:2px dashed #d6dde8;font-weight:800}.pym img{width:40px;height:40px}.pym .st{margin-left:auto;font-size:13px}
+.pyseg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pyseg button{flex:1;min-width:30%;min-height:42px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:14px}.pyseg button.on{background:#FFCB57}
+#partyBar{display:none;margin:4px auto 0;width:100%;max-width:420px;box-sizing:border-box;background:rgba(22,50,79,.88);border-radius:14px;padding:5px 10px;color:#fff;font-size:12px;font-weight:900;pointer-events:auto}
+#partyBar .bb{height:10px;border-radius:6px;background:#3b4f69;overflow:hidden;margin-top:3px}#partyBar .bb i{display:block;height:100%;background:linear-gradient(90deg,#ff8a5c,#e2475a);transition:width .4s}
+#partyBar .sos{display:flex;align-items:center;gap:6px;margin-top:5px;background:#fff3cf;color:var(--ink);border-radius:10px;padding:4px 8px}#partyBar .sos button{margin-left:auto;border:2px solid var(--ink);border-radius:8px;background:#FFCB57;font:inherit;font-weight:900;font-size:12px;padding:3px 8px}
 .gopts button,.pbtns button{display:block;width:100%;text-align:left;min-height:50px;margin:6px 0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink)}
 .gopts button:disabled{opacity:.55}.gopts button.ok{background:#25b884;color:#fff;opacity:1}.gopts button.no{background:#ff8a96;opacity:1}
 .pbtns button.on{background:#FFCB57;box-shadow:0 0 0 3px #fff inset}
@@ -226,6 +232,7 @@ h3{margin:16px 0 8px;font-size:18px}
   </div>
   <div id="banner"></div>
   <div id="energy"><span>🔆 등대 에너지</span><div class="eb"><i id="energyBar"></i></div></div>
+  <div id="partyBar"></div>
   <div id="missionChip">⭐ 미션 0/3</div>
   <div id="combo"></div>
 </div>
@@ -261,6 +268,7 @@ h3{margin:16px 0 8px;font-size:18px}
     </div>
     <button class="bigbtn" id="goMode">▶ 출항하기</button>
     <div class="row"><button class="btn2" id="goLog">📒 내 학습 기록</button><button class="btn2" id="goDex">📕 오답 도감</button></div>
+    <button class="btn2" id="goParty" style="background:#FFE7A3">👥 파티 플레이 (친구 3~6명)</button>
     <button class="btn2" id="goHelp">❓ 게임 방법</button>
     <button class="btn2" id="goTeacher" style="font-size:14px;min-height:40px;margin-top:14px;opacity:.75;display:none">⚙️ 선생님 설정</button>
     <div class="note">수업용 창작 게임입니다. 캐릭터와 세계관은 「문장항구: 낱말수호대」 설계안의 오리지널 창작물이며 특정 상용 게임과 관련이 없습니다.<br>기록(트로피·오답 도감·학습 기록)은 이 기기의 브라우저에만 저장되고 어디로도 보내지 않습니다.</div>
@@ -309,6 +317,48 @@ h3{margin:16px 0 8px;font-size:18px}
   </div>
 </section>
 
+<!-- 파티 -->
+<section class="screen" id="scParty">
+  <div class="wrap">
+    <h2>👥 파티 플레이</h2>
+    <div id="pyEntry">
+      <p class="sub">친구 3~6명이 한 파티가 되어 <b>👹 안개 거인</b>을 함께 물리쳐요. 각자 자기 기기로 싸우고, <b>맞힌 문제</b>만큼 거인의 체력이 줄어요. 막힌 친구는 내가 같은 개념 문제를 풀어 도울 수 있어요.</p>
+      <div class="card">
+        <div style="font-weight:900">내 별명: <span id="pyNick"></span></div>
+        <div id="pyNickMsg" style="font-size:13px;color:#e2475a;min-height:16px"></div>
+        <button class="bigbtn" id="pyCreate" style="margin-top:6px">🏴 파티 만들기 (방장)</button>
+        <div style="font-weight:900;margin-top:14px">또는 방 코드로 참가</div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <input id="pyCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 숫자" style="flex:1;min-height:52px;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:24px;font-weight:900;letter-spacing:6px;text-align:center;font-family:inherit">
+          <button class="btn2" id="pyJoin" style="width:auto;padding:0 18px;margin:0">참가</button>
+        </div>
+        <div id="pyMsg" style="font-size:14px;margin-top:8px;min-height:18px"></div>
+      </div>
+    </div>
+    <div id="pyLobby" style="display:none">
+      <div class="card" style="text-align:center">
+        <div style="font-size:14px;font-weight:800;color:#4a6382">방 코드 (친구에게 알려 주세요)</div>
+        <div id="pyRoom" style="font-size:44px;font-weight:900;letter-spacing:10px">----</div>
+        <div id="pyCfg" style="font-size:14px;font-weight:800"></div>
+      </div>
+      <div class="card" id="pyHostBox" style="margin-top:10px"></div>
+      <div class="card" style="margin-top:10px">
+        <div style="font-weight:900">파티원 <span id="pyCount"></span></div>
+        <div id="pyMembers"></div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <div style="font-weight:900">내 대원</div>
+        <div id="pyChars" class="pychars"></div>
+      </div>
+      <div id="pyLobbyMsg" style="font-size:14px;font-weight:800;text-align:center;min-height:20px;margin-top:8px"></div>
+      <button class="bigbtn" id="pyReady">📝 준비하기 (복습 관문 · 목표 정하기)</button>
+      <button class="bigbtn" id="pyStart" style="display:none;background:#25b884">⚓ 모두 출항!</button>
+      <button class="btn2" id="pyLeave">🚪 파티 나가기</button>
+    </div>
+    <button class="btn2" id="pyBack">← 처음으로</button>
+  </div>
+</section>
+
 <!-- 복습 관문 -->
 <section class="screen" id="scGate">
   <div class="wrap">
@@ -345,6 +395,7 @@ h3{margin:16px 0 8px;font-size:18px}
 <!-- 결과 -->
 <section class="screen" id="scResult">
   <div class="wrap">
+    <div class="card" id="rParty" style="margin-bottom:10px;display:none"></div>
     <div class="card" id="rLearn" style="margin-bottom:10px"></div>
     <div class="res-art" id="rArt"></div>
     <div class="res-title" id="rTitle">승리!</div>
@@ -358,6 +409,7 @@ h3{margin:16px 0 8px;font-size:18px}
     <button class="bigbtn" id="againSame">⚡ 같은 설정으로 바로 한 판 더</button>
     <div class="row"><button class="btn2" id="again">🔁 모드·대원 바꾸기</button><button class="btn2" id="rDex">📕 오답 도감</button></div>
     <button class="btn2" id="rLog">📒 내 학습 기록 보기</button>
+    <button class="bigbtn" id="rPartyLobby" style="display:none;background:#FFCB57;color:var(--ink)">👥 파티 대기실로</button>
     <button class="btn2" id="rHome">🏠 처음으로</button>
   </div>
 </section>
@@ -403,6 +455,7 @@ h3{margin:16px 0 8px;font-size:18px}
         <li>짧은 문제는 <b>⚡ 빠른 판정</b> 카드로 나와요. 게임은 느리게 흘러가고, 그동안은 공격받지 않아요. 두 개 중 고르는 문제는 좌우로 밀어서 답할 수도 있어요.</li>
         <li>금고·정령·조각 문제에는 단어를 <b>✂ 자르고, 🧩 조립하고, 📦 분류하는</b> 미니게임이 섞여 나와요.</li>
         <li><b>🏆 트로피는 이기는 것보다 익힌 만큼</b> 받아요. 한 개념을 최근 5문제 중 4문제 맞히면 <b>🏅 숙달 배지</b>와 트로피 +10! 🎯 목표 개념 달성 +3, 🔮 예측 적중 +2, 틀린 개념을 다시 맞히면 +2. 이기면 +3이에요.</li>
+        <li><b>👥 파티 플레이</b>: 방장이 만든 4자리 코드로 3~6명이 모여요. 각자 맞힌 문제만큼 <b>👹 안개 거인</b>의 체력이 줄어요. 친구가 2문제 연속 틀리면 🆘가 뜨고, 내가 <b>그 개념 문제</b>를 맞히면 친구에게 응원(회복·보호막·실마리)이 가고 피해는 2배!</li>
         <li>출항 전에 <b>🚪 복습 관문</b>(지난 판 오답 1~2문제)을 통과하고, <b>🎯 목표 개념</b>과 <b>🔮 예측</b>을 정해요.</li>
         <li>판마다 <b>⭐ 미션 3장</b>! 위쪽 ⭐ 버튼으로 확인해요. 내가 자주 틀린 개념이 미션으로 나와요.</li>
         <li><b>🔥 5연속 정답</b>이면 10초 동안 <b>낱말 피버</b>: 공격력·속도 UP, 보상 2배!</li>
@@ -1740,7 +1793,7 @@ function chooseQuestion() {
   return pick(fresh.length ? fresh : pool);
 }
 const QUIZ_TIME = 15;
-const KIND_LABEL = { revive: '💫 부활 문제', chest: '🎁 보물 상자 문제', gem: '💎 크리스탈 감정', appraise: '🔍 아군 크리스탈 감정', reload: '⚡ 문제로 장전', key: '🔑 금고 문제', power: '💠 낱말 조각 감정', ghost: '👻 유령 문제 · 안개 정화', spirit: '🌫️ 안개 정령 비교 문제' };
+const KIND_LABEL = { help: '💌 친구 돕기 문제', revive: '💫 부활 문제', chest: '🎁 보물 상자 문제', gem: '💎 크리스탈 감정', appraise: '🔍 아군 크리스탈 감정', reload: '⚡ 문제로 장전', key: '🔑 금고 문제', power: '💠 낱말 조각 감정', ghost: '👻 유령 문제 · 안개 정화', spirit: '🌫️ 안개 정령 비교 문제' };
 let quizRAF = 0;
 function keyDamage(q) { if (q.mini) return 260; return { 2: 120, 3: 170, 4: 230 }[q.o.length] || 170; } // 미니게임은 손이 더 가니 피해도 크게
 function openQuiz(kind, payload) {
@@ -1754,11 +1807,13 @@ function openQuiz(kind, payload) {
   }
   if (!q && MINI_RATE[kind] && Math.random() < MINI_RATE[kind]) q = makeMini();
   if (q) G.isFollow = false;
+  if (!q && kind === 'help') { const hp = BANK.filter((x) => x.k === payload.k && !x.mini && !G.used.has(x.id)); q = hp.length ? pick(hp) : pick(BANK.filter((x) => x.k === payload.k && !x.mini)); }
   if (!q) q = kind === 'spirit' ? spiritQuestion(G.spirit.pair) : chooseQuestion();
   G.used.add(q.id); G.lastWord = q.word || null;
   const order = q.fix ? q.o.map((_, i) => i) : shuffle(q.o.map((_, i) => i));
   if (kind === 'ghost') G.ghostTries = (G.ghostTries || 0) + 1;
-  const struggle = !q.mini && ((G.stats.weak[q.k] || 0) >= 1 || G.wrongRun >= 2); // 이 개념을 틀렸거나, 연달아 틀리는 중
+  const struggle = !q.mini && ((G.stats.weak[q.k] || 0) >= 1 || G.wrongRun >= 2 || G.helpBoost === q.k);
+  if (G.helpBoost === q.k) G.helpBoost = null; // 이 개념을 틀렸거나, 연달아 틀리는 중
   // 1. 짧은 문제는 게임을 멈추지 않는 '빠른 판정' 카드로
   const quick = !q.mini && ['gem', 'appraise', 'reload', 'power', 'revive'].includes(kind) && q.o.length <= 3 && (q.q + q.o.join('')).length <= 70 && !struggle && !G.rushLock;
   if (!quick) { G.paused = true; atkHeld = false; $('#btnAtk').classList.remove('press'); joy.id = null; joy.dx = joy.dy = 0; }
@@ -1947,7 +2002,7 @@ function answerQuiz(oi) {
     }
     let followMsg = '';
     if (Z.follow) { G.stats.fixed[q.k] = (G.stats.fixed[q.k] || 0) + 1; followMsg = `<div style="margin-top:4px;font-weight:800">🎯 아까 틀린 개념(${CONCEPT_NAME[q.k]})을 이번엔 맞혔어요!</div>`; }
-    const msg = giveReward(Z, Z.hinted ? 0.5 : 1) + tail;
+    const msg = giveReward(Z, Z.hinted ? 0.5 : 1) + tail + (G.party ? partyHit(q, Z) : '');
     if (Z.kind !== 'reload' && !p.dead) { p.ammo = Math.min(G.maxAmmo, p.ammo + 1); } // 어떤 문제든 맞히면 탄 +1
     if (G.mode !== 'sd') G.energy = Math.min(100, G.energy + (q.mini || ['key', 'spirit', 'chest'].includes(Z.kind) ? 28 : 18) * (Z.hinted ? 0.5 : 1)); // 등대 에너지
     const head = `<b>${Z.hinted ? '도움말을 보고 스스로 찾았어요! (보상 절반) ' : '정답이에요! '}${msg}${Z.doubled ? ' · 🔥 보상 2배!' : ''}</b>`;
@@ -1960,6 +2015,7 @@ function answerQuiz(oi) {
     if (!Z.guard) { G.streak = G.superReady ? need : 0; G.combo = 0; }
     G.stats.weak[q.k] = (G.stats.weak[q.k] || 0) + 1;
     G.follow = q.k; G.wrongRun++;
+    if (G.party && G.wrongRun === 2) partySos(q.k);
     if (G.wrongRun === 3) feed('💡 괜찮아요! 다음 문제엔 도움말과 개념 카드가 함께 나와요');
     if (!q.gen) { const prev = SAVE.dex[q.id]; SAVE.dex[q.id] = { n: Math.min(3, (prev ? prev.n : 0) + 1), t: Date.now() }; persist(); }
     if (!G.stats.wrong.includes(q.id)) G.stats.wrong.push(q.id);
@@ -2113,6 +2169,7 @@ function giveReward(Z, mult, bonus) {
     else if (Z.kind === 'key') { damageVault(G.vaults[1], keyDamage(q) * 0.5, p, true); }
     Z.doubled = true;
   }
+  if (Z.kind === 'help') { if (!bonus) partyHelpDone(Z.payload); p.ammo = Math.min(G.maxAmmo, p.ammo + 1); return bonus ? '응원 보너스! 거인에게 추가 피해' : `💌 ${Z.payload.n}에게 응원을 보냈어요!`; }
   if (Z.kind === 'gem') { p.gems++; G.stats.gemsWon++; burst(p.x, p.y, '#42D6B5', 14); return bonus ? '크리스탈 +1 더! 💎' : '크리스탈 감정 완료! 💎'; }
   if (Z.kind === 'appraise') {
     const b = Z.payload;
@@ -2306,7 +2363,7 @@ function endGame(res) {
   const pr = G.predict, predOk = pr != null && s.asked >= 4 && Math.abs(pr - rateNow) <= 15;
   const tk = G.target, tOk = tk ? (s.okK[tk] || 0) : 0, tAsk = tk ? (s.askK[tk] || 0) : 0, targetOk = tk && tAsk >= 2 && tOk / tAsk >= 0.7;
   const parts = [['판 참여', 1], ['정답(3개마다)', Math.min(4, Math.floor(s.correct / 3))], ['틀린 개념 다시 맞힘', Math.min(6, fixedN * 2)],
-    ['새로 숙달한 개념', newM.length * 10], ['👻 유령 정화', G.mode === 'sd' ? Math.min(2, Math.floor((G.ghostScore || 0) / 2)) : 0], ['🎯 목표 개념 달성', targetOk ? 3 : 0], ['🔮 예측 적중', predOk ? 2 : 0], [G.mode === 'sd' ? '순위' : '승리·무승부', winPart]].filter((x) => x[1] > 0);
+    ['새로 숙달한 개념', newM.length * 10], ['👻 유령 정화', G.mode === 'sd' ? Math.min(2, Math.floor((G.ghostScore || 0) / 2)) : 0], ['🤝 친구 도움', G.party ? Math.min(6, (s.pHelp || 0) * 2) : 0], ['👹 거인 격파', G.party && partyBoss().down ? 3 : 0], ['🎯 목표 개념 달성', targetOk ? 3 : 0], ['🔮 예측 적중', predOk ? 2 : 0], [G.mode === 'sd' ? '순위' : '승리·무승부', winPart]].filter((x) => x[1] > 0);
   delta = parts.reduce((a, x) => a + x[1], 0);
   G.learnRes = { newM, shaky, parts, rateNow, pr, predOk, tk, tOk, tAsk, targetOk };
   const before = SAVE.trophies;
@@ -2347,7 +2404,7 @@ function endGame(res) {
     sfx(cls === 'win' ? 'win' : 'bad');
     if (G.lvUp && G.lvUp[1] > G.lvUp[0]) setTimeout(() => sfx('super'), 400);
     show('scResult');
-    saveRecord(title); sendResult(title);
+    saveRecord(title); sendResult(title); if (G.party) partyFinish();
   }, G.quiz ? 0 : 700);
 }
 /* ---------------- 별명·시트 전송 ---------------- */
@@ -2427,6 +2484,289 @@ async function sendResult(title) {
   const r = await flushOutbox();
   el.textContent = r === 'ok' ? '📤 결과를 선생님 시트로 보냈어요' : '📶 지금은 못 보냈어요. 인터넷이 연결되면 다음 판에 함께 보낼게요';
 }
+/* =====================================================================
+ * 👥 파티 플레이 (Firebase Realtime Database · 익명 로그인 · REST/SSE)
+ * 서버 코드 없이 학생 기기끼리 방 상태를 나눈다. 별명·대원·점수만 오가고, 판이 끝나면 방은 다시 쓰이거나 3시간 뒤 덮어써진다.
+ * ===================================================================== */
+const FB_CFG = { apiKey: 'AIzaSyCGuqOFgCcDGFmA8WweqxjYpe_WJk0LSZY', databaseURL: 'https://unit2-morpheme-game-default-rtdb.asia-southeast1.firebasedatabase.app' };
+const NETB = Object.assign({ auth: 'https://identitytoolkit.googleapis.com/v1', token: 'https://securetoken.googleapis.com/v1', db: FB_CFG.databaseURL }, window.__NET || {});
+const TS = { '.sv': 'timestamp' };
+const AUTH_KEY = 'natmalArena_auth';
+let AUTH = null;
+try { AUTH = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null'); } catch (e) { AUTH = null; }
+function saveAuth() { try { localStorage.setItem(AUTH_KEY, JSON.stringify(AUTH)); } catch (e) { /* 무시 */ } }
+async function ensureAuth() {
+  if (AUTH && AUTH.tok && AUTH.exp - Date.now() > 120000) return AUTH;
+  if (AUTH && AUTH.ref) {
+    try {
+      const r = await fetch(`${NETB.token}/token?key=${FB_CFG.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(AUTH.ref) });
+      if (r.ok) { const j = await r.json(); AUTH = { uid: j.user_id, tok: j.id_token, ref: j.refresh_token, exp: Date.now() + (+j.expires_in || 3600) * 1000 }; saveAuth(); return AUTH; }
+    } catch (e) { /* 아래에서 새로 로그인 */ }
+  }
+  const r = await fetch(`${NETB.auth}/accounts:signUp?key=${FB_CFG.apiKey}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) { let m = ''; try { m = (await r.json()).error.message; } catch (e) { /* 무시 */ } throw new Error(/ADMIN_ONLY|OPERATION_NOT_ALLOWED/.test(m) ? 'anon_off' : 'auth'); }
+  const j = await r.json();
+  AUTH = { uid: j.localId, tok: j.idToken, ref: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 }; saveAuth();
+  return AUTH;
+}
+async function dbReq(method, path, body) {
+  const a = await ensureAuth();
+  const r = await fetch(`${NETB.db}/${path}.json?auth=${encodeURIComponent(a.tok)}`, { method, body: body === undefined ? undefined : JSON.stringify(body) });
+  if (r.status === 401 || r.status === 403) throw new Error('denied');
+  if (!r.ok) throw new Error('net');
+  return r.json();
+}
+function setPath(o, ks, v) {
+  let c = o;
+  for (let i = 0; i < ks.length - 1; i++) { if (!c[ks[i]] || typeof c[ks[i]] !== 'object') c[ks[i]] = {}; c = c[ks[i]]; }
+  if (v === null) delete c[ks[ks.length - 1]]; else c[ks[ks.length - 1]] = v;
+}
+function applyAt(root, path, data, patch) {
+  const ks = path.split('/').filter(Boolean);
+  if (!ks.length && !patch) return data;
+  root = root && typeof root === 'object' ? root : {};
+  if (patch) { for (const [k, v] of Object.entries(data || {})) setPath(root, [...ks, ...k.split('/').filter(Boolean)], v); }
+  else setPath(root, ks, data);
+  return root;
+}
+function dbStream(path, onData, onFail) { // 방 전체를 거울처럼 들고 있는다. 끊기면 다시 잇는다.
+  let es = null, closed = false, mirror = null, fails = 0;
+  const open = async () => {
+    if (closed) return;
+    let a; try { a = await ensureAuth(); } catch (e) { onFail && onFail(e); return setTimeout(open, 4000); }
+    es = new EventSource(`${NETB.db}/${path}.json?auth=${encodeURIComponent(a.tok)}`);
+    const h = (e) => { fails = 0; try { const m = JSON.parse(e.data); mirror = applyAt(mirror, m.path, m.data, e.type === 'patch'); onData(mirror); } catch (err) { /* 무시 */ } };
+    es.addEventListener('put', h); es.addEventListener('patch', h);
+    es.addEventListener('auth_revoked', () => { es.close(); if (AUTH) AUTH.exp = 0; open(); });
+    es.addEventListener('cancel', () => { es.close(); onFail && onFail(new Error('denied')); });
+    es.onerror = () => { if (closed) return; es.close(); fails++; if (fails === 3) onFail && onFail(new Error('net')); setTimeout(open, Math.min(8000, 1500 * fails)); };
+  };
+  open();
+  return { close() { closed = true; if (es) es.close(); } };
+}
+
+const PARTY_MAX = 6, BOSS_PER = 130;
+const PARTY = { code: null, room: null, uid: null, stream: null, hb: null, prep: false, pre: null, prepRange: null, lastRound: 0, seenHits: new Set(), seenSos: {}, sosCool: 0, handledSos: new Set(), bossDownShown: 0, char: null };
+function inParty() { return !!PARTY.code; }
+function activeMembers(room) {
+  const ms = Object.entries((room && room.members) || {}).filter(([, m]) => m && m.nick);
+  const maxT = Math.max(0, ...ms.map(([, m]) => +m.t || 0));
+  return ms.filter(([, m]) => maxT - (+m.t || 0) < 30000).sort((a, b) => (a[1].j || 0) - (b[1].j || 0));
+}
+function isHost() { return PARTY.room && PARTY.room.host === PARTY.uid; }
+function partyMsg(t, el) { $(el || '#pyMsg').textContent = t; }
+function netErr(e) { return e && e.message === 'anon_off' ? '⚠️ Firebase에서 ‘익명 로그인’이 꺼져 있어요. 선생님께 알려 주세요.' : e && e.message === 'denied' ? '⚠️ 들어갈 수 없는 방이에요(권한 거부).' : '📶 연결이 안 돼요. 인터넷(학교 와이파이)을 확인해 주세요.'; }
+
+function openPartyScreen() {
+  $('#pyNick').textContent = SAVE.nick || '(없음)';
+  const err = checkNick(SAVE.nick || '');
+  $('#pyNickMsg').textContent = err ? '처음 화면에서 별명을 먼저 적어 주세요. (' + err + ')' : '';
+  $('#pyEntry').style.display = inParty() ? 'none' : ''; $('#pyLobby').style.display = inParty() ? '' : 'none';
+  if (inParty()) renderLobby();
+  show('scParty');
+}
+async function partyCreate() {
+  if (checkNick(SAVE.nick || '')) return partyMsg('처음 화면에서 별명을 먼저 적어 주세요.');
+  partyMsg('파티를 만드는 중…');
+  try {
+    const a = await ensureAuth();
+    for (let i = 0; i < 6; i++) {
+      const code = String(Math.floor(1000 + Math.random() * 9000));
+      const room = { host: a.uid, created: TS, status: 'lobby', round: 0, cfg: { mode: 'gem', range: 'all', round: 5 },
+        members: { [a.uid]: { nick: SAVE.nick, char: selChar, ready: false, t: TS, j: TS } } };
+      try { await dbReq('PUT', 'rooms/' + code, room); return enterRoom(code, a.uid); } catch (e) { if (e.message !== 'denied') throw e; }
+    }
+    partyMsg('잠시 뒤 다시 눌러 주세요.');
+  } catch (e) { partyMsg(netErr(e)); }
+}
+async function partyJoin() {
+  if (checkNick(SAVE.nick || '')) return partyMsg('처음 화면에서 별명을 먼저 적어 주세요.');
+  const code = $('#pyCode').value.replace(/\D/g, '');
+  if (code.length !== 4) return partyMsg('방 코드 4자리를 적어 주세요.');
+  partyMsg('방을 찾는 중…');
+  try {
+    const a = await ensureAuth();
+    const room = await dbReq('GET', 'rooms/' + code);
+    if (!room || !room.host || room.status === 'closed') return partyMsg('그런 방이 없어요. 코드를 다시 확인해 주세요.');
+    const act = activeMembers(room);
+    if (!act.some(([u]) => u === a.uid)) {
+      if (act.length >= PARTY_MAX) return partyMsg(`방이 가득 찼어요 (최대 ${PARTY_MAX}명).`);
+      if (room.status === 'play') return partyMsg('이미 출항한 방이에요. 이번 판이 끝나면 다시 참가해 주세요.');
+    }
+    await dbReq('PUT', `rooms/${code}/members/${a.uid}`, { nick: SAVE.nick, char: selChar, ready: false, t: TS, j: TS });
+    enterRoom(code, a.uid);
+  } catch (e) { partyMsg(netErr(e)); }
+}
+function enterRoom(code, uid) {
+  Object.assign(PARTY, { code, uid, room: null, lastStatus: null, prep: false, pre: null, lastRound: 0, seenHits: new Set(), seenSos: {}, handledSos: new Set(), bossDownShown: 0, char: selChar });
+  partyMsg('');
+  PARTY.stream = dbStream('rooms/' + code, onRoom, (e) => { $('#pyLobbyMsg').textContent = netErr(e); });
+  clearInterval(PARTY.hb);
+  PARTY.hb = setInterval(() => { if (inParty()) dbReq('PATCH', `rooms/${code}/members/${uid}`, { t: TS }).catch(() => {}); }, 8000);
+  $('#pyEntry').style.display = 'none'; $('#pyLobby').style.display = '';
+  $('#pyRoom').textContent = code;
+  show('scParty');
+}
+async function partyLeave(silent) {
+  const { code, uid } = PARTY; if (!code) return;
+  const host = isHost();
+  if (PARTY.stream) PARTY.stream.close(); clearInterval(PARTY.hb);
+  Object.assign(PARTY, { code: null, room: null, stream: null });
+  try { if (host) await dbReq('PATCH', 'rooms/' + code, { status: 'closed' }); await dbReq('DELETE', `rooms/${code}/members/${uid}`); } catch (e) { /* 무시 */ }
+  if (!silent) { $('#pyEntry').style.display = ''; $('#pyLobby').style.display = 'none'; partyMsg('파티에서 나왔어요.'); }
+}
+function myMember() { return PARTY.room && PARTY.room.members && PARTY.room.members[PARTY.uid]; }
+function onRoom(room) {
+  const prevStatus = PARTY.lastStatus; PARTY.room = room; PARTY.lastStatus = room && room.status;
+  if (!inParty()) return;
+  if (!room || room.status === 'closed' || !room.members || !room.members[PARTY.uid]) {
+    const was = PARTY.code; partyLeave(true);
+    $('#pyEntry').style.display = ''; $('#pyLobby').style.display = 'none';
+    partyMsg(room && room.status === 'closed' ? '방장이 파티를 닫았어요.' : `파티(${was})와 연결이 끊겼어요.`);
+    if (!G || G.over) show('scParty');
+    return;
+  }
+  // 방장이 범위를 바꾸면 내 준비(목표 개념)는 다시
+  const me = room.members[PARTY.uid];
+  if (me.ready && PARTY.prepRange && room.cfg && room.cfg.range !== PARTY.prepRange && room.status === 'lobby') { PARTY.pre = null; dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { ready: false }).catch(() => {}); }
+  if (room.status === 'lobby' && prevStatus && prevStatus !== 'lobby' && me.ready) { PARTY.pre = null; dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { ready: false }).catch(() => {}); }
+  if (room.status === 'play' && room.round !== PARTY.lastRound && (!G || G.over || !G.party)) return partyLaunch(room);
+  if (G && G.party && !G.over) partyInGame(room);
+  if ($('#scParty').classList.contains('on')) renderLobby();
+  if ($('#scResult').classList.contains('on') && G && G.party) renderPartyResult();
+}
+function renderLobby() {
+  const room = PARTY.room; if (!room) { $('#pyMembers').innerHTML = '<div class="empty">연결하는 중…</div>'; return; }
+  const act = activeMembers(room), host = isHost(), cfg = room.cfg || {};
+  $('#pyRoom').textContent = PARTY.code;
+  $('#pyCount').textContent = `${act.length}/${PARTY_MAX}`;
+  $('#pyCfg').textContent = `${(MODES[cfg.mode] || MODES.gem).icon} ${(MODES[cfg.mode] || MODES.gem).name} · ${RANGES[cfg.range] || RANGES.all} · ${cfg.round || 5}분`;
+  $('#pyMembers').innerHTML = act.map(([u, m]) => `<div class="pym"><img src="${SVG_URL[m.char] || SVG_URL[CHAR_IDS[0]]}" alt=""><span>${u === room.host ? '👑 ' : ''}${esc(m.nick)}${u === PARTY.uid ? ' (나)' : ''}</span><span class="st">${room.status === 'play' ? '⚔️ 전투 중' : m.ready ? '✅ 준비 완료' : '⏳ 준비 중'}</span></div>`).join('');
+  const me = room.members[PARTY.uid] || {};
+  $('#pyChars').innerHTML = CHAR_IDS.map((id) => `<button data-c="${id}" class="${me.char === id ? 'on' : ''}" aria-label="${CHARS[id].name}"><img src="${SVG_URL[id]}" alt=""></button>`).join('');
+  $('#pyChars').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { PARTY.char = b.dataset.c; selChar = b.dataset.c; dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { char: b.dataset.c }).catch(() => {}); }));
+  if (host) {
+    const seg = (key, opts) => `<div class="pyseg">${opts.map(([v, t]) => `<button data-k="${key}" data-v="${v}" class="${String(cfg[key]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+    $('#pyHostBox').style.display = '';
+    $('#pyHostBox').innerHTML = '<div style="font-weight:900">👑 방장 설정</div>' + seg('mode', Object.entries(MODES).map(([k, M]) => [k, M.icon + ' ' + M.name])) +
+      seg('range', Object.entries(RANGES).map(([k, n]) => [k, n.split(' · ').pop()])) + seg('round', [[4, '4분'], [5, '5분'], [6, '6분']]);
+    $('#pyHostBox').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (room.status !== 'lobby') return; const v = b.dataset.k === 'round' ? +b.dataset.v : b.dataset.v; dbReq('PATCH', `rooms/${PARTY.code}/cfg`, { [b.dataset.k]: v }).catch(() => {}); }));
+  } else { $('#pyHostBox').style.display = 'none'; }
+  const allReady = act.length && act.every(([, m]) => m.ready);
+  $('#pyReady').style.display = room.status === 'lobby' && !me.ready ? '' : 'none';
+  $('#pyStart').style.display = host && room.status === 'lobby' ? '' : 'none';
+  $('#pyStart').disabled = !allReady; $('#pyStart').style.opacity = allReady ? 1 : 0.5;
+  $('#pyStart').textContent = allReady ? `⚓ 모두 출항! (${act.length}명)` : '⚓ 모두 준비하면 출항할 수 있어요';
+  $('#pyLobbyMsg').textContent = room.status === 'play' ? '⚔️ 파티가 전투 중이에요. 판이 끝나면 대기실이 다시 열려요.' : act.length < 3 ? '👥 3~6명이 모이면 더 재밌어요. (2명 이하도 시작은 돼요)' : me.ready ? '✅ 준비 완료! 친구들을 기다려요.' : '';
+}
+function partyPrep() { // 혼자 하기와 같은 복습 관문 → 목표·예측을 거친 뒤 '준비 완료'
+  const cfg = (PARTY.room && PARTY.room.cfg) || {};
+  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 5;
+  PARTY.prep = true; PARTY.prepRange = selRange;
+  beginFlow();
+}
+function partyPrepDone() { // goFromPredict에서 부른다
+  PARTY.prep = false; PARTY.pre = { target: PRE.target, pred: PRE.pred }; PRE.pred = null;
+  dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { ready: true, t: TS }).catch(() => {});
+  openPartyScreen();
+}
+async function partyStart() {
+  const room = PARTY.room; if (!isHost() || !room || room.status !== 'lobby') return;
+  const n = activeMembers(room).length;
+  try { await dbReq('PATCH', 'rooms/' + PARTY.code, { status: 'play', round: (room.round || 0) + 1, bossMax: BOSS_PER * Math.max(1, n), startAt: TS, hits: null, sos: null }); }
+  catch (e) { $('#pyLobbyMsg').textContent = netErr(e); }
+}
+function partyLaunch(room) {
+  PARTY.lastRound = room.round; PARTY.seenHits = new Set(Object.keys(room.hits || {})); PARTY.seenSos = {}; PARTY.handledSos = new Set(); PARTY.bossDownShown = 0;
+  const cfg = room.cfg || {}, me = room.members[PARTY.uid] || {};
+  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 5; selDiff = 'normal';
+  if (me.char && CHARS[me.char]) selChar = me.char;
+  if (G && !G.over) { G.over = true; } // 혹시 혼자 하던 판이 있으면 정리
+  startGame();
+  G.party = { round: room.round, n: activeMembers(room).length };
+  G.stats.pHelp = 0; G.stats.pDmg = 0; G.stats.pHits = 0;
+  const pre = PARTY.pre || {};
+  G.target = pre.target || null; G.predict = pre.pred ?? null;
+  if (G.target) setTimeout(() => G && !G.over && feed(`🎯 목표 개념: ${CONCEPT_NAME[G.target]}`), 1200);
+  setTimeout(() => G && !G.over && feed('👹 맞힌 문제만큼 안개 거인의 체력이 줄어요!'), 2400);
+  $('#partyBar').style.display = 'block';
+  partyInGame(room);
+}
+function partyBoss(room) {
+  room = room || PARTY.room || {};
+  const max = room.bossMax || BOSS_PER, dmg = Object.values(room.hits || {}).reduce((a, h) => a + (+h.d || 0), 0);
+  return { max, dmg, hp: Math.max(0, max - dmg), down: dmg >= max };
+}
+function partyInGame(room) {
+  const B = partyBoss(room);
+  // 새로 들어온 친구들의 공격 알림
+  for (const [id, h] of Object.entries(room.hits || {})) {
+    if (PARTY.seenHits.has(id)) continue; PARTY.seenHits.add(id);
+    if (h.by !== PARTY.uid && Math.random() < 0.6) feed(`⚔️ ${h.n} · ${CONCEPT_NAME[h.k] || ''} 정답! 거인 -${h.d}`);
+  }
+  if (B.down && !PARTY.bossDownShown) { PARTY.bossDownShown = 1; toast('👹 안개 거인 격파!', '#FFCB57'); sfx('super'); feed('🎉 파티가 힘을 모아 안개 거인을 물리쳤어요!'); }
+  // 내 SOS에 친구가 답했는지
+  const now = Date.now();
+  for (const [id, so] of Object.entries(room.sos || {})) {
+    if (!PARTY.seenSos[id]) PARTY.seenSos[id] = now;
+    if (so.by === PARTY.uid && so.res && !PARTY.handledSos.has(id)) {
+      PARTY.handledSos.add(id);
+      const p = G.player; if (!p.dead) { p.hp = p.maxhp; p.shieldT = 5; } p.ammo = Math.min(G.maxAmmo, p.ammo + 1);
+      G.helpBoost = so.k;
+      toast('💌 응원 도착!', '#FFCB57');
+      feed(`💌 ${so.rn || '친구'}${josa(so.rn || '친구', '이가')} ‘${CONCEPT_NAME[so.k]}’ 문제를 풀어 응원을 보냈어요! 체력·보호막 회복`);
+      feed('🧭 다음 그 개념 문제엔 생각할 실마리가 함께 나와요');
+    }
+  }
+  const sosHtml = Object.entries(room.sos || {}).filter(([id, so]) => so.by !== PARTY.uid && !so.res && now - PARTY.seenSos[id] < 45000).slice(-2)
+    .map(([id, so]) => `<div class="sos">🆘 <b>${esc(so.n)}</b> · ${CONCEPT_NAME[so.k]}<button data-sid="${id}">도와주기</button></div>`).join('');
+  const mine = Object.values(room.sos || {}).some((so) => so.by === PARTY.uid && !so.res && now - (PARTY.seenSos[Object.keys(room.sos).find((k) => room.sos[k] === so)] || now) < 45000);
+  $('#partyBar').innerHTML = `<div style="display:flex;justify-content:space-between"><span>👹 안개 거인 ${B.down ? '격파! 🎉' : ''}</span><span>${B.hp} / ${B.max} · 파티 ${activeMembers(room).length}명</span></div><div class="bb"><i style="width:${Math.round(B.hp / B.max * 100)}%"></i></div>${mine ? '<div style="margin-top:4px;font-size:11px">📣 친구들에게 도움을 요청했어요…</div>' : ''}${sosHtml}`;
+  $('#partyBar').querySelectorAll('button[data-sid]').forEach((b) => b.addEventListener('click', () => {
+    const so = (PARTY.room.sos || {})[b.dataset.sid]; if (!so || so.res || !G || G.over || G.quiz) return;
+    G.quizCool = 0; openQuiz('help', { sid: b.dataset.sid, k: so.k, n: so.n });
+  }));
+}
+function partyHit(q, Z) { // 정답 → 거인에게 피해
+  let d = 10 + (q.k === G.target ? 4 : 0) + (q.mini ? 6 : 0);
+  if (Z.kind === 'help') d *= 2;
+  if (Z.hinted) d = Math.round(d / 2);
+  G.stats.pDmg += d; G.stats.pHits++;
+  dbReq('POST', `rooms/${PARTY.code}/hits`, { by: PARTY.uid, n: SAVE.nick, d, k: q.k, t: TS }).catch(() => {});
+  return ` · 👹 거인 -${d}`;
+}
+function partySos(k) {
+  if (Date.now() - PARTY.sosCool < 40000) return;
+  PARTY.sosCool = Date.now();
+  dbReq('POST', `rooms/${PARTY.code}/sos`, { by: PARTY.uid, n: SAVE.nick, k, t: TS }).then(() => feed(`📣 ‘${CONCEPT_NAME[k]}’에서 막혀서 친구들에게 도움을 요청했어요`)).catch(() => {});
+}
+function partyHelpDone(pl) {
+  dbReq('PATCH', `rooms/${PARTY.code}/sos/${pl.sid}`, { res: PARTY.uid, rn: SAVE.nick }).then(() => { if (G) G.stats.pHelp++; }).catch(() => feed('다른 친구가 먼저 도와줬어요. 그래도 정답 피해는 들어갔어요!'));
+}
+function partyFinish() {
+  const s = G.stats;
+  $('#partyBar').style.display = 'none';
+  const done = { round: G.party.round, c: s.correct, a: s.asked, r: s.asked ? Math.round(s.correct / s.asked * 100) : 0, h: s.pHelp || 0, d: s.pDmg || 0, tk: G.target ? CONCEPT_NAME[G.target] : '' };
+  if (inParty()) dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { done, t: TS }).catch(() => {});
+  PARTY.myDone = done;
+  ['#againSame', '#again'].forEach((id) => { $(id).style.display = 'none'; });
+  $('#rPartyLobby').style.display = inParty() ? '' : 'none';
+  renderPartyResult();
+}
+function renderPartyResult() {
+  const el = $('#rParty'); if (!G || !G.party) { el.style.display = 'none'; return; }
+  const room = PARTY.room || {}, B = partyBoss(room), round = G.party.round;
+  const rows = Object.entries(room.members || {}).filter(([, m]) => m && m.nick).map(([u, m]) => [u, m, m.done && m.done.round === round ? m.done : u === PARTY.uid ? PARTY.myDone : null]);
+  const fin = rows.filter((r) => r[2]);
+  const best = (f) => { const v = fin.filter((r) => f(r[2]) > 0).sort((a, b) => f(b[2]) - f(a[2]))[0]; return v ? v[0] : null; };
+  const mvpH = best((d) => d.h), mvpD = best((d) => d.d), mvpR = best((d) => (d.a >= 5 ? d.r + 1 : 0));
+  el.style.display = '';
+  el.innerHTML = `<div class="learnbig">${B.down ? '👹 안개 거인 격파! 파티 승리 🎉' : `👹 안개 거인 남은 체력 ${B.hp}/${B.max}`}</div>` +
+    `<div class="lrow">${B.down ? '모두가 맞힌 문제로 거인을 물리쳤어요.' : '다음 판엔 서로 도와주기를 더 써 봐요. 막힌 친구의 개념을 내가 풀면 피해 2배!'}</div>` +
+    rows.map(([u, m, d]) => `<div class="pym"><img src="${SVG_URL[m.char] || SVG_URL[CHAR_IDS[0]]}" alt=""><span>${esc(m.nick)}${u === PARTY.uid ? ' (나)' : ''}${u === mvpH ? ' 🤝도움왕' : ''}${u === mvpD ? ' ⚔️최다 피해' : ''}${u === mvpR ? ' 🎯정확왕' : ''}</span>` +
+      `<span class="st">${d ? `${d.c}/${d.a} (${d.r}%) · 도움 ${d.h} · 피해 ${d.d}` : '⏳ 아직 싸우는 중'}</span></div>`).join('');
+}
+
 /* ---------------- 결과 맨 위: 무엇을 익혔나 ---------------- */
 const PRED_OPTS = [[90, '🔥 거의 다 (90%)'], [75, '👍 많이 (75%)'], [50, '🙂 절반쯤 (50%)'], [30, '😅 조금 (30%)']];
 function renderLearn() {
@@ -2504,6 +2844,7 @@ function showPredict() {
 }
 function goFromPredict() {
   if (PRE.pred == null) { $('#pMsg').textContent = '예측을 하나 골라 주세요.'; return; }
+  if (PARTY.prep) return partyPrepDone();
   startGame(); G.target = PRE.target; G.predict = PRE.pred;
   if (G.target) setTimeout(() => G && !G.over && feed(`🎯 목표 개념: ${CONCEPT_NAME[G.target]}`), 1200);
   PRE.pred = null; // 예측은 판마다 새로
@@ -2963,6 +3304,7 @@ function renderDex() {
   $('#dexList').innerHTML = ids.length ? `<div style="font-weight:900">모은 오답 ${ids.length}개</div>` + ids.map((id) => itemHtml(BANK_BY_ID[id], SAVE.dex[id].n)).join('') : '<div class="empty">아직 틀린 문제가 없어요. 전투에서 문제를 풀어 보세요!</div>';
 }
 function startGame() {
+  ['#againSame', '#again'].forEach((id) => { $(id).style.display = ''; }); $('#rPartyLobby').style.display = 'none'; $('#rParty').style.display = 'none'; $('#partyBar').style.display = 'none';
   sfx('cd'); newGame(); G.missions = pickMissions(); renderMissions(); buildPips();
   $('#missionPanel').classList.add('on'); setTimeout(() => $('#missionPanel').classList.remove('on'), 3800); show(''); showGameUI(true); ['#btnAtk', '#btnSuper'].forEach((id) => $(id).classList.remove('hide')); $('#btnGhost').classList.add('hide'); $('#btnGhostEnd').classList.add('hide'); $('#btnRevive').classList.add('hide'); updateHud(true);
   const M = MODES[selMode];
@@ -3019,7 +3361,16 @@ $('#tLink').addEventListener('click', async () => {
 $('#backTitle4').addEventListener('click', () => { refreshTitle(); show('scTitle'); });
 $('#startBtn').addEventListener('click', beginFlow);
 $('#pGo').addEventListener('click', goFromPredict);
-$('#pBack').addEventListener('click', () => { buildSelect(); show('scSelect'); });
+$('#pBack').addEventListener('click', () => { if (PARTY.prep) { PARTY.prep = false; return openPartyScreen(); } buildSelect(); show('scSelect'); });
+$('#goParty').addEventListener('click', () => { const n = $('#nick').value.trim(); if (!checkNick(n)) { SAVE.nick = n; persist(); } openPartyScreen(); });
+$('#pyCreate').addEventListener('click', partyCreate);
+$('#pyJoin').addEventListener('click', partyJoin);
+$('#pyCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') partyJoin(); });
+$('#pyReady').addEventListener('click', partyPrep);
+$('#pyStart').addEventListener('click', partyStart);
+$('#pyLeave').addEventListener('click', () => partyLeave());
+$('#pyBack').addEventListener('click', () => { refreshTitle(); show('scTitle'); });
+$('#rPartyLobby').addEventListener('click', async () => { if (isHost() && PARTY.room && PARTY.room.status === 'play') { try { await dbReq('PATCH', 'rooms/' + PARTY.code, { status: 'lobby' }); } catch (e) { /* 무시 */ } } openPartyScreen(); });
 $('#gNext').addEventListener('click', () => { GATE.i++; if (GATE.i < GATE.qs.length) renderGate(); else { GATE = null; showPredict(); } });
 $('#again').addEventListener('click', () => { buildSelect(); show('scSelect'); });
 $('#againSame').addEventListener('click', beginFlow);
