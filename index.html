@@ -21,6 +21,16 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
 .pychars{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pychars button{width:62px;height:62px;border:3px solid var(--ink);border-radius:14px;background:#fff;padding:3px}.pychars button.on{background:#FFCB57}.pychars img{width:100%;height:100%}
 .pym{display:flex;align-items:center;gap:8px;padding:8px 6px;border-bottom:2px dashed #d6dde8;font-weight:800}.pym img{width:40px;height:40px}.pym .st{margin-left:auto;font-size:13px}
 .pyseg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pyseg button{flex:1;min-width:30%;min-height:42px;border:3px solid var(--ink);border-radius:12px;background:#fff;font:inherit;font-weight:800;font-size:14px}.pyseg button.on{background:#FFCB57}
+#unite{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;background:rgba(40,20,70,.82);padding:12px}#unite.on{display:flex}
+#unite .ucard{background:#fff8ec;border:4px solid var(--ink);border-radius:20px;padding:14px;width:min(94vw,460px);max-height:92vh;overflow:auto}
+#uHead{font-weight:900;font-size:15px;color:#7a3db8}#uQ{font-size:19px;font-weight:900;line-height:1.45;margin:6px 0 10px}
+#uOpts button{display:block;width:100%;text-align:left;min-height:50px;margin:6px 0;padding:10px 14px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:inherit;font-weight:800;font-size:16px;color:var(--ink);position:relative;overflow:hidden}
+#uOpts button.pick{background:#FFE7A3}#uOpts button.ok{background:#25b884;color:#fff}#uOpts button:disabled{opacity:.75}
+#uOpts .ub{position:absolute;left:0;top:0;bottom:0;background:rgba(122,61,184,.18);z-index:0}#uOpts .ut{position:relative;z-index:1}#uOpts .uc{position:relative;z-index:1;float:right;font-weight:900}
+#uInfo{font-size:15px;line-height:1.5;margin-top:8px}
+#partyBar .seals{display:flex;gap:8px;flex-wrap:wrap;margin-top:3px;font-size:11px}#partyBar .seals span.mine{color:#FFCB57}
+#partyBar .gauge{height:6px;border-radius:4px;background:#3b4f69;overflow:hidden;margin-top:3px}#partyBar .gauge i{display:block;height:100%;background:#B7A6E8;transition:width .4s}
+.cards button{display:block;width:100%;text-align:left;margin:5px 0;padding:8px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:700}.cards button.no{background:#ffd5da;opacity:.6}.cards button.ok{background:#dcf8ee}
 #partyBar{display:none;margin:4px auto 0;width:100%;max-width:420px;box-sizing:border-box;background:rgba(22,50,79,.88);border-radius:14px;padding:5px 10px;color:#fff;font-size:12px;font-weight:900;pointer-events:auto}
 #partyBar .bb{height:10px;border-radius:6px;background:#3b4f69;overflow:hidden;margin-top:3px}#partyBar .bb i{display:block;height:100%;background:linear-gradient(90deg,#ff8a5c,#e2475a);transition:width .4s}
 #partyBar .sos{display:flex;align-items:center;gap:6px;margin-top:5px;background:#fff3cf;color:var(--ink);border-radius:10px;padding:4px 8px}#partyBar .sos button{margin-left:auto;border:2px solid var(--ink);border-radius:8px;background:#FFCB57;font:inherit;font-weight:900;font-size:12px;padding:3px 8px}
@@ -239,6 +249,7 @@ h3{margin:16px 0 8px;font-size:18px}
 <div id="missionPanel" class="card"><div style="font-weight:900;font-size:18px">⭐ 이번 판 미션</div><ul class="mlist" id="mList"></ul><div style="font-size:12px;color:#4a6382;margin-top:6px">위쪽 ⭐ 버튼을 누르면 다시 볼 수 있어요.</div></div>
 <div id="feed" aria-live="polite"></div>
 <div id="toast"></div>
+<div id="unite" role="dialog" aria-modal="true"><div class="ucard"><div id="uHead"></div><div id="uQ"></div><div id="uOpts"></div><div id="uInfo"></div><button class="bigbtn" id="uClose" style="display:none">전투로 ▶</button></div></div>
 <button id="pauseBtn" aria-label="일시 정지">Ⅱ</button>
 <div id="ctrl">
   <button class="cbtn" id="btnKey" aria-label="금고 문제 풀기">🔑<br>금고<br>문제</button>
@@ -309,7 +320,7 @@ h3{margin:16px 0 8px;font-size:18px}
     <h3>③ 문제 항로(출제 범위)</h3>
     <div class="seg" id="rangeSeg"></div>
     <h3>④ 한 판 시간 <span style="font-size:13px;font-weight:700;color:#4a6382">(문제 푸는 시간 포함)</span></h3>
-    <div class="seg" id="roundSeg"><button data-t="4">4분</button><button data-t="5" class="on">5분</button><button data-t="6">6분</button></div>
+    <div class="seg" id="roundSeg"><button data-t="6">6분</button><button data-t="7" class="on">7분</button><button data-t="8">8분</button></div>
     <h3>⑤ 상대 수준</h3>
     <div class="seg" id="diffSeg"><button data-d="easy">연습 상대</button><button data-d="normal" class="on">보통 상대</button><button data-d="hard">강한 상대</button></div>
     <button class="bigbtn" id="startBtn">⚓ 전투 시작</button>
@@ -466,11 +477,11 @@ h3{margin:16px 0 8px;font-size:18px}
         <li>계속 틀리면 <b>🧭 도움말</b>이 나와요. 답은 알려 주지 않지만, 생각할 실마리를 주고 한 번 더 고를 기회를 줘요.</li>
         <li>문제를 <b>3번 연속</b> 맞히면 <b>필살기</b> 충전!</li>
         <li><b>풀숲</b>에 숨으면 멀리 있는 상대에게 보이지 않아요.</li>
-        <li>문제를 푸는 동안 전투는 멈추지만, <b>한 판 시간(기본 5분)</b>은 계속 흘러요. 시간이 끝나면 그때 점수로 승부가 나요.</li>
+        <li>문제를 푸는 동안 전투는 멈추지만, <b>한 판 시간(기본 7분)</b>은 계속 흘러요. 시간이 끝나면 그때 점수로 승부가 나요.</li>
         <li>문제 창의 <b>지원 능력</b>은 대원마다 달라요. 정답을 대신 알려 주지는 않아요.</li>
       </ol>
       <b>💎 크리스탈 쟁탈전 · 낱말숲</b>
-      <p style="margin:4px 0 12px">낱말 샘의 크리스탈을 주우면 문제! 맞혀야 내 것이 돼요. 아군이 주운 크리스탈은 <b>미감정(?)</b>이라, 아군이 가져오면 내가 감정 문제를 풀어야 팀 점수가 돼요. 우리 팀이 8개 이상 + 더 많으면 10초 카운트다운, 버티면 승리.</p>
+      <p style="margin:4px 0 12px">낱말 샘의 크리스탈을 주우면 문제! 맞혀야 내 것이 돼요. 아군이 주운 크리스탈은 <b>미감정(?)</b>이라, 아군이 가져오면 내가 감정 문제를 풀어야 팀 점수가 돼요. 우리 팀이 목표 개수(6분 10개 · 7분 11개 · 8분 13개) 이상 + 더 많으면 10초 카운트다운, 버티면 승리.</p>
       <b>🔐 금고 털기 · 문장항구 부두</b>
       <p style="margin:4px 0 12px">상대 등대 금고를 먼저 부수면 승리. <b>총은 파란 보호막만 깨요.</b> 금고 본체는 문제로만 열 수 있어요(보호막이 깨져 있으면 1.5배). 상대 금고 가까이 가면 <b>🔑 금고 문제</b>가 열리고, 선택지가 많은 문제일수록 큰 피해! 상대도 우리 금고를 <b>해킹</b>하러 오니 막아야 해요. 물길은 다리로 건너요.</p>
       <b>🌫️ 최후의 1인 · 안개 섬</b>
@@ -1147,9 +1158,9 @@ function charLevel(id) { return levelOf(((SAVE.xp || {})[id]) || 0); }
 const AURAS = [[0, '기본', '#FFCB57'], [5, '은빛 테두리', '#cfd8e6'], [15, '금빛 테두리', '#ffb300'], [30, '무지개 테두리', 'rainbow'], [50, '등대 왕관', 'crown']];
 function auraOf(stars) { let a = AURAS[0]; for (const x of AURAS) if (stars >= x[0]) a = x; return a; }
 const DIFF = {
-  easy: { eDmg: 0.6, eErr: 0.32, eReact: 0.6, eAmmo: 2.1, hack: 0.4, appr: 0.5 },
-  normal: { eDmg: 0.78, eErr: 0.21, eReact: 0.44, eAmmo: 1.8, hack: 0.55, appr: 0.72 },
-  hard: { eDmg: 0.95, eErr: 0.13, eReact: 0.33, eAmmo: 1.55, hack: 0.7, appr: 0.85 }
+  easy: { eDmg: 0.6, eErr: 0.32, eReact: 0.6, eAmmo: 2.1, hack: 0.4, appr: 0.5, foeKey: 60 },
+  normal: { eDmg: 0.9, eErr: 0.17, eReact: 0.4, eAmmo: 1.7, hack: 0.76, appr: 0.82, foeKey: 52 }, // 7분 판 기준으로 다시 맞춤
+  hard: { eDmg: 1.05, eErr: 0.11, eReact: 0.3, eAmmo: 1.45, hack: 0.8, appr: 0.9, foeKey: 36 }
 };
 const RANKS = [[0, '견습 수호대원 🌱'], [30, '부표 정찰대원 🧭'], [80, '부두 방패대원 🛡️'], [150, '항로 개척대원 ⛵'], [250, '등대지기 🗼'], [400, '문장항구의 전설 🌟']];
 function rankName(t) { let r = RANKS[0][1]; for (const [m, n] of RANKS) if (t >= m) r = n; return r; }
@@ -1158,7 +1169,7 @@ function rankName(t) { let r = RANKS[0][1]; for (const [m, n] of RANKS) if (t >=
  * 모드와 맵 — 명세서 '문법 항로 지도'의 장소를 전투 맵으로 구현
  * ===================================================================== */
 const MODES = {
-  gem: { name: '크리스탈 쟁탈전', icon: '💎', map: 'forest', time: 0, desc: '3대3 · 낱말 샘의 크리스탈 8개를 감정해 10초 버티기' },
+  gem: { name: '크리스탈 쟁탈전', icon: '💎', map: 'forest', time: 0, desc: '3대3 · 낱말 샘의 크리스탈을 목표 개수만큼(7분 판 11개) 감정해 10초 버티기' },
   heist: { name: '금고 털기', icon: '🔐', map: 'dock', time: 150, desc: '3대3 · 🔑금고 문제로 상대 등대 금고를 먼저 열기' },
   sd: { name: '최후의 1인', icon: '🌫️', map: 'fog', time: 170, desc: '6명 개인전 · 낱말 조각으로 강해지며 문법 안개 속에서 살아남기' }
 };
@@ -1193,8 +1204,11 @@ const SD_SPAWNS = (() => { const a = []; for (let i = 0; i < 6; i++) { const t =
  * 게임 상태
  * ===================================================================== */
 let G = null, MAP = MAPS.forest;
-let selMode = 'gem', selChar = 'daon', selDiff = 'normal', selRange = 'all', selRound = 5; // 한 판 시간(분): 문제 푸는 시간까지 포함한 실제 시간
-const CD_TIME = 10, GEM_GOAL = 8, MINE_EVERY = 3.5, VAULT_HP = 800, PLAYER_REGEN = 2.4, SHIELD_MAX = 360; // 탄은 천천히 차고, 문제로 빨리 채운다
+// 판 길이에 맞춘 승리 조건: 5분 기준(크리스탈 8개·금고 800)에서 시간에 비례해 늘린다 → 7~8분 판이 일찍 끝나지 않게
+function gemGoal() { return Math.round(8 * (G ? G.roundMs : selRound * 60000) / 300000); }
+function vaultHp() { return Math.round(800 * selRound / 5 / 10) * 10; }
+let selMode = 'gem', selChar = 'daon', selDiff = 'normal', selRange = 'all', selRound = 7; // 한 판 시간(분): 문제 푸는 시간까지 포함한 실제 시간
+const CD_TIME = 10, MINE_EVERY = 3.5, PLAYER_REGEN = 2.4, SHIELD_MAX = 360; // 탄은 천천히 차고, 문제로 빨리 채운다
 
 function spawnPos(u) {
   if (G && G.mode === 'sd') return SD_SPAWNS[u.idx];
@@ -1234,7 +1248,7 @@ function newGame() {
   for (const u of G.units) { const p = spawnPos(u); u.x = p.x; u.y = p.y; if (selMode === 'sd') { u.maxhp = u.hp = Math.round(u.hp * 1.6); u.baseHp = u.maxhp; u.inv = 10; } }
   G.player = G.units[0];
   if (selMode === 'heist') {
-    const V = (team, y) => ({ team, x: MAP.W / 2, y, hp: VAULT_HP, max: VAULT_HP, r: 46, hitT: 0, shield: SHIELD_MAX, shT: 9 });
+    const VH = vaultHp(); const V = (team, y) => ({ team, x: MAP.W / 2, y, hp: VH, max: VH, r: 46, hitT: 0, shield: SHIELD_MAX, shT: 9 });
     G.vaults = [V(0, MAP.H - MAP.vaultY), V(1, MAP.vaultY)];
   }
   if (selMode === 'gem') { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; spawnGem(MAP.W / 2, MAP.H / 2, Math.cos(a) * 120, Math.sin(a) * 120); } }
@@ -1462,7 +1476,7 @@ function botThink(b) {
   const my = teamGems(b.team), opp = teamGems(1 - b.team);
   let gem = null, gd = 1e9;
   for (const g of G.gems) { const d = Math.hypot(g.x - b.x, g.y - b.y); if (d < gd) { gd = d; gem = g; } }
-  if (my >= GEM_GOAL && my > opp && b.gems > 0) { b.goal = { x: home.x + rnd(-60, 60), y: b.team === 0 ? MAP.H - 260 : 260 }; b.mode = 'hold'; return; }
+  if (my >= gemGoal() && my > opp && b.gems > 0) { b.goal = { x: home.x + rnd(-60, 60), y: b.team === 0 ? MAP.H - 260 : 260 }; b.mode = 'hold'; return; }
   if (gem && (gd < 260 || (gd < 520 && ed > 260))) { b.goal = { x: gem.x, y: gem.y }; b.mode = 'gem'; return; }
   if (enemy && ed < 650) { b.goal = kiteGoal(b, enemy); return; }
   b.goal = { x: MAP.W / 2 + rnd(-120, 120), y: MAP.H / 2 + (b.team === 0 ? 120 : -120) };
@@ -1686,7 +1700,7 @@ function update(dt) {
     }
     const bg = teamGems(0), rg = teamGems(1);
     let leader = -1;
-    if (bg >= GEM_GOAL && bg > rg) leader = 0; else if (rg >= GEM_GOAL && rg > bg) leader = 1;
+    if (bg >= gemGoal() && bg > rg) leader = 0; else if (rg >= gemGoal() && rg > bg) leader = 1;
     if (leader !== G.cdTeam) {
       if (leader === 0) { toast(`${CD_TIME}초만 버티면 승리!`, '#7fb6ff'); sfx('cd'); }
       else if (leader === 1) { toast('상대 카운트다운! 빼앗아요', '#ff8a95'); sfx('cd'); }
@@ -1704,17 +1718,25 @@ function update(dt) {
       b.hackT -= dt;
       if (b.hackT > 0) continue;
       b.hackT = rnd(4, 5.5);
-      const foe = b.team === 1, rate = foe ? G.diff.hack : 0.45, dmg = foe ? 150 : 100;
+      const foe = b.team === 1, rate = foe ? G.diff.hack : 0.35, dmg = foe ? 180 : 80; // 우리 팀 AI의 해킹은 약하게: 승부는 학생의 🔑 문제로
       if (Math.random() < rate) {
         damageVault(v, dmg, b, true); G.rings.push({ x: v.x, y: v.y, r: 10, max: 100, life: 0.5, col: foe ? '#ff5a6a' : '#3d8bff' });
         feed(foe ? `🔴 ${b.name}이(가) 우리 금고 해킹! (-${dmg})` : `🔵 ${b.name} 금고 해킹 성공 (-${dmg})`);
       } else floatText(b.x, b.y - 44, '해킹 실패', '#fff');
     }
+    // 상대 팀도 학생처럼 🔑 금고 문제를 푼다(일정한 간격·성공률): 우리 금고를 그냥 지키기만 해서는 이길 수 없게
+    if (G.foeKeyAt == null) G.foeKeyAt = G.diff.foeKey * 1000 * rnd(0.85, 1.15); // 실제 시간 기준(문제 푸는 동안에도 상대는 문제를 푼다)
+    if (G.realMs >= G.foeKeyAt) {
+      G.foeKeyAt = G.realMs + G.diff.foeKey * 1000 * rnd(0.85, 1.15);
+      const atk = G.units.find((u) => u.team === 1 && !u.dead) || G.units.find((u) => u.team === 1);
+      if (Math.random() < G.diff.appr) { damageVault(G.vaults[0], 100, atk, true); G.rings.push({ x: G.vaults[0].x, y: G.vaults[0].y, r: 10, max: 110, life: 0.5, col: '#ff5a6a' }); feed('🔴 상대 팀이 🔑 금고 문제를 맞혔어요! 우리 금고 -100'); }
+      else feed('🔴 상대 팀이 🔑 금고 문제를 틀렸어요!');
+    }
     const mine = G.vaults[0], theirs = G.vaults[1];
     if (theirs.hp <= 0) return endGame('win');
     if (mine.hp <= 0) return endGame('lose');
   } else if (G.mode === 'sd') {
-    const t0 = 15, t1 = 105, R0 = 960, R1 = 130;
+    const t0 = 15, t1 = 15 + 21 * G.roundMs / 60000, R0 = 960, R1 = 130; // 판이 길면 안개도 천천히
     G.fogR = G.elapsed < t0 ? R0 : R0 + (R1 - R0) * Math.min(1, (G.elapsed - t0) / (t1 - t0));
     moveLoose(G.pieces, dt);
     for (let i = G.pieces.length - 1; i >= 0; i--) {
@@ -1781,6 +1803,13 @@ function chooseQuestion() {
     const fp = BANK.filter((q) => q.k === k && !G.used.has(q.id) && (!q.word || q.word !== G.lastWord));
     if (fp.length) { G.isFollow = true; return pick(fp); }
   }
+  if (G.party && inParty() && !storm) { // 👥 파티: 내 담당 봉인 → 헷갈림 안개 단계엔 구별 문제
+    const B = partyBoss(), mine = myRoles().filter((d) => B.seals[d] > 0);
+    let pp = null;
+    if (mine.length && Math.random() < 0.35) pp = BANK.filter((q) => mine.includes(q.c) && inRange(q) && !G.used.has(q.id));
+    else if (B.phase === 2 && Math.random() < 0.5) pp = BANK.filter((q) => q.pairs && q.pairs.length && inRange(q) && !G.used.has(q.id));
+    if (pp && pp.length) return pick(pp);
+  }
   if (G.target && !storm && Math.random() < 0.25) { // 🎯 목표 개념은 더 자주
     const tp = BANK.filter((q) => q.k === G.target && inRange(q) && !G.used.has(q.id) && (!q.word || q.word !== G.lastWord));
     if (tp.length) return pick(tp);
@@ -1826,6 +1855,7 @@ function openQuiz(kind, payload) {
   $('#qCard').className = ''; $('#qCard').innerHTML = '';
   if (struggle) { // 답은 말하지 않고 생각할 거리를 먼저 준다
     let h = `<b>🧭 도움말</b> ${CONCEPT_HINT[q.k][0]}`;
+    if (G.helpCard && G.helpCard.k === q.k) { h = `<b>💌 ${esc(G.helpCard.from)}의 실마리</b> ${esc(G.helpCard.text)}`; G.helpCard = null; }
     if (G.wrongRun >= 3 && !DEF_KINDS.includes(q.k)) h += `<div style="margin-top:6px"><b>📖 개념 다시 보기</b><br>${CONCEPT_CARD[q.c]}</div>`;
     $('#qCard').className = 'on'; $('#qCard').innerHTML = h;
   }
@@ -1860,6 +1890,9 @@ function openQuiz(kind, payload) {
   cancelAnimationFrame(quizRAF);
   const tick = () => {
     if (!G || !G.quiz || G.quiz.done) return;
+    const nt = performance.now();
+    if (G.uniteOpen) { const d = nt - (G.quiz.lastTick || nt); G.quiz.start += d; if (G.quiz.lockUntil) G.quiz.lockUntil += d; G.quiz.lastTick = nt; quizRAF = requestAnimationFrame(tick); return; }
+    G.quiz.lastTick = nt;
     if (G.quiz.lockUntil && performance.now() >= G.quiz.lockUntil) {
       G.quiz.lockUntil = 0; G.quiz.openAt = performance.now();
       [...$('#qOpts').children].forEach((b) => { if (!b.classList.contains('dim')) b.disabled = false; b.style.opacity = ''; });
@@ -2008,7 +2041,7 @@ function answerQuiz(oi) {
     const head = `<b>${Z.hinted ? '도움말을 보고 스스로 찾았어요! (보상 절반) ' : '정답이에요! '}${msg}${Z.doubled ? ' · 🔥 보상 2배!' : ''}</b>`;
     sfx('ok', 1 + Math.min(G.combo, 8) * 0.06); // 연속 정답일수록 음이 올라간다
     floatText(p.x, p.y - 56, G.combo >= 2 ? `✔ ${G.combo}연속!` : '✔ 정답!', '#FFCB57');
-    const RS = !Z.hinted && Z.kind !== 'spirit' && Math.random() < REASON_RATE ? reasonFor(q) : null;
+    const RS = !Z.hinted && Z.kind !== 'spirit' && Z.kind !== 'help' && (Z.partyDefer || Math.random() < REASON_RATE) ? reasonFor(q) : null;
     if (RS) { askReason(Z, RS, head, followMsg); return; }
     fb.className = 'qfb ok'; fb.innerHTML = `${head}${rich(q.e)}${followMsg}`;
   } else {
@@ -2102,7 +2135,7 @@ function startEvent() {
   const cats = G.range === 'all' ? ['jj', 'sm', 'eh'] : [G.range];
   const ids = ['storm', 'chest', 'rain'];
   const id = pick(ids);
-  G.eventDone = true;
+  G.eventDone = true; G.eventN = (G.eventN || 0) + 1;
   if (id === 'storm') {
     const c = pick(cats); G.event = { id, t: 30, c };
     toast(`⚡ ${CAT[c]} 폭풍!`, '#FFCB57'); feed(`⚡ 30초 동안 「${CAT[c]}」 문제만 나오고 보상 2배!`);
@@ -2121,7 +2154,7 @@ function startEvent() {
   sfx('cd');
 }
 function updateEvent(dt) {
-  if (!G.eventDone && !G.ghost && G.realMs > G.roundMs * 0.4) startEvent();
+  if ((G.eventN || 0) < 2 && !G.ghost && !(G.event && G.event.t > 0) && G.realMs > G.roundMs * (G.eventN ? 0.72 : 0.35)) startEvent(); // 긴 판에는 두 번
   const E = G.event; if (!E || E.t <= 0) return;
   E.t -= dt;
   if (E.id === 'rain' && G.mode === 'gem') { E.drop = (E.drop || 0) - dt; if (E.drop <= 0 && G.gems.length < 24) { E.drop = 0.8; const a = rnd(0, Math.PI * 2), sp = rnd(100, 200); spawnGem(MAP.W / 2, MAP.H / 2, Math.cos(a) * sp, Math.sin(a) * sp); } }
@@ -2150,6 +2183,7 @@ function startFever() {
 }
 function finishQuizUI() {
   $('#qAbil').className = ''; const nx = $('#qNext');
+  if (G.quiz && G.quiz.needCard) { nx.style.display = 'none'; clearInterval(autoNextT); renderHelpCards(); return; }
   if (G.quiz && (G.quiz.needReflect || G.quiz.recheck)) { nx.style.display = 'none'; clearInterval(autoNextT); return; }
   nx.style.display = 'block'; nx.focus({ preventScroll: true });
   clearInterval(autoNextT); nx.textContent = '계속하기 ▶';
@@ -2169,7 +2203,7 @@ function giveReward(Z, mult, bonus) {
     else if (Z.kind === 'key') { damageVault(G.vaults[1], keyDamage(q) * 0.5, p, true); }
     Z.doubled = true;
   }
-  if (Z.kind === 'help') { if (!bonus) partyHelpDone(Z.payload); p.ammo = Math.min(G.maxAmmo, p.ammo + 1); return bonus ? '응원 보너스! 거인에게 추가 피해' : `💌 ${Z.payload.n}에게 응원을 보냈어요!`; }
+  if (Z.kind === 'help') { if (!bonus) Z.needCard = true; p.ammo = Math.min(G.maxAmmo, p.ammo + 1); return bonus ? '응원 보너스!' : `💌 ${Z.payload.n}에게 보낼 실마리를 골라요!`; }
   if (Z.kind === 'gem') { p.gems++; G.stats.gemsWon++; burst(p.x, p.y, '#42D6B5', 14); return bonus ? '크리스탈 +1 더! 💎' : '크리스탈 감정 완료! 💎'; }
   if (Z.kind === 'appraise') {
     const b = Z.payload;
@@ -2234,6 +2268,9 @@ function askReason(Z, RS, head, followMsg) {
   cancelAnimationFrame(reasonRAF);
   const tick = () => {
     if (!G || !G.quiz || !G.quiz.reasonOpen) return;
+    const nt = performance.now();
+    if (G.uniteOpen) { Z.reason.start += nt - (Z.reason.lastTick || nt); Z.reason.lastTick = nt; reasonRAF = requestAnimationFrame(tick); return; }
+    Z.reason.lastTick = nt;
     const left = 1 - (performance.now() - Z.reason.start) / 12000;
     const bar = $('#qRBar'); if (bar) bar.style.width = Math.max(0, left * 100) + '%';
     if (left <= 0) { answerReason(-1); return; }
@@ -2248,8 +2285,9 @@ function answerReason(i) {
   [...$('#qReason').children].forEach((b, j) => { b.disabled = true; if (RS.opts[j].ok) b.classList.add('ok'); else if (j === i) b.classList.add('no'); });
   let extra;
   Z.correct = ok;
-  if (ok) { G.xpGain = (G.xpGain || 0) + 1; G.stats.reasonOk++; extra = `<div style="margin-top:8px"><b>🎯 근거까지 정확해요! ${giveReward(Z, 1, true)}</b></div>`; sfx('ok'); }
-  else extra = `<div style="margin-top:8px"><b>${i === -1 ? '⏰ 근거를 고르지 못했어요.' : '답은 맞았지만 근거가 달라요.'}</b> 근거: ${RS.opts.find((o) => o.ok).t}</div>`;
+  if (ok) { G.xpGain = (G.xpGain || 0) + 1; G.stats.reasonOk++; extra = `<div style="margin-top:8px"><b>🎯 근거까지 정확해요! ${giveReward(Z, 1, true)}${Z.partyDefer ? partyHit(Z.q, Z, true) : ''}</b></div>`; sfx('ok'); }
+  else extra = `<div style="margin-top:8px"><b>${i === -1 ? '⏰ 근거를 고르지 못했어요.' : '답은 맞았지만 근거가 달라요.'}</b> 근거: ${RS.opts.find((o) => o.ok).t}${Z.partyDefer ? '<br>🛡️ 근거 갑옷이 막아서 거인에게 피해가 들어가지 않았어요.' : ''}</div>`;
+  Z.partyDefer = false;
   const bar = $('#qRBar'); if (bar) bar.parentNode.remove();
   $('#qFb').insertAdjacentHTML('beforeend', extra + `<div style="margin-top:6px">${rich(Z.q.e)}</div>${followMsg}`);
   finishQuizUI();
@@ -2297,7 +2335,7 @@ function discMark(k, ok) {
 function discStatus(d) { return d.last === 'ok' && d.ok >= 2 ? 'ok' : d.last === 'bad' ? 'bad' : 'mid'; }
 const GHOST_MAX = 4; // 유령 문제는 6개까지(수업 시간이 늘어지지 않게)
 function closeQuiz() {
-  if (!G || !G.quiz || !G.quiz.done || G.quiz.reasonOpen || G.quiz.needReflect || G.quiz.recheck) return;
+  if (!G || !G.quiz || !G.quiz.done || G.quiz.reasonOpen || G.quiz.needReflect || G.quiz.recheck || G.quiz.needCard) return;
   clearInterval(autoNextT);
   $('#quiz').classList.remove('quick', 'two');
   setTimeout(() => checkMissions(false), 0);
@@ -2545,7 +2583,10 @@ function dbStream(path, onData, onFail) { // 방 전체를 거울처럼 들고 �
   return { close() { closed = true; if (es) es.close(); } };
 }
 
-const PARTY_MAX = 6, BOSS_PER = 130;
+const PARTY_MAX = 6, BOSS_PER = 120, SEAL_N = 3, UNITE_PER = 3;
+const DOMS = ['jj', 'sm', 'eh'], DOM_NAME = { jj: '낱말숲', sm: '새말 등대', eh: '어휘 바다' };
+const PHASE_NAME = { 1: '👹 안개 거인', 2: '🌫️ 헷갈림 안개', 3: '🛡️ 근거 갑옷' };
+function myRoles(room) { const r = ((room || PARTY.room || {}).roles || {})[PARTY.uid]; return r ? String(r).split(',') : []; }
 const PARTY = { code: null, room: null, uid: null, stream: null, hb: null, prep: false, pre: null, prepRange: null, lastRound: 0, seenHits: new Set(), seenSos: {}, sosCool: 0, handledSos: new Set(), bossDownShown: 0, char: null };
 function inParty() { return !!PARTY.code; }
 function activeMembers(room) {
@@ -2572,7 +2613,7 @@ async function partyCreate() {
     const a = await ensureAuth();
     for (let i = 0; i < 6; i++) {
       const code = String(Math.floor(1000 + Math.random() * 9000));
-      const room = { host: a.uid, created: TS, status: 'lobby', round: 0, cfg: { mode: 'gem', range: 'all', round: 5 },
+      const room = { host: a.uid, created: TS, status: 'lobby', round: 0, cfg: { mode: 'gem', range: 'all', round: 7 },
         members: { [a.uid]: { nick: SAVE.nick, char: selChar, ready: false, t: TS, j: TS } } };
       try { await dbReq('PUT', 'rooms/' + code, room); return enterRoom(code, a.uid); } catch (e) { if (e.message !== 'denied') throw e; }
     }
@@ -2640,7 +2681,7 @@ function renderLobby() {
   const act = activeMembers(room), host = isHost(), cfg = room.cfg || {};
   $('#pyRoom').textContent = PARTY.code;
   $('#pyCount').textContent = `${act.length}/${PARTY_MAX}`;
-  $('#pyCfg').textContent = `${(MODES[cfg.mode] || MODES.gem).icon} ${(MODES[cfg.mode] || MODES.gem).name} · ${RANGES[cfg.range] || RANGES.all} · ${cfg.round || 5}분`;
+  $('#pyCfg').textContent = `${(MODES[cfg.mode] || MODES.gem).icon} ${(MODES[cfg.mode] || MODES.gem).name} · ${RANGES[cfg.range] || RANGES.all} · ${cfg.round || 7}분`;
   $('#pyMembers').innerHTML = act.map(([u, m]) => `<div class="pym"><img src="${SVG_URL[m.char] || SVG_URL[CHAR_IDS[0]]}" alt=""><span>${u === room.host ? '👑 ' : ''}${esc(m.nick)}${u === PARTY.uid ? ' (나)' : ''}</span><span class="st">${room.status === 'play' ? '⚔️ 전투 중' : m.ready ? '✅ 준비 완료' : '⏳ 준비 중'}</span></div>`).join('');
   const me = room.members[PARTY.uid] || {};
   $('#pyChars').innerHTML = CHAR_IDS.map((id) => `<button data-c="${id}" class="${me.char === id ? 'on' : ''}" aria-label="${CHARS[id].name}"><img src="${SVG_URL[id]}" alt=""></button>`).join('');
@@ -2649,7 +2690,7 @@ function renderLobby() {
     const seg = (key, opts) => `<div class="pyseg">${opts.map(([v, t]) => `<button data-k="${key}" data-v="${v}" class="${String(cfg[key]) === String(v) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
     $('#pyHostBox').style.display = '';
     $('#pyHostBox').innerHTML = '<div style="font-weight:900">👑 방장 설정</div>' + seg('mode', Object.entries(MODES).map(([k, M]) => [k, M.icon + ' ' + M.name])) +
-      seg('range', Object.entries(RANGES).map(([k, n]) => [k, n.split(' · ').pop()])) + seg('round', [[4, '4분'], [5, '5분'], [6, '6분']]);
+      seg('range', Object.entries(RANGES).map(([k, n]) => [k, n.split(' · ').pop()])) + seg('round', [[6, '6분'], [7, '7분'], [8, '8분']]);
     $('#pyHostBox').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { if (room.status !== 'lobby') return; const v = b.dataset.k === 'round' ? +b.dataset.v : b.dataset.v; dbReq('PATCH', `rooms/${PARTY.code}/cfg`, { [b.dataset.k]: v }).catch(() => {}); }));
   } else { $('#pyHostBox').style.display = 'none'; }
   const allReady = act.length && act.every(([, m]) => m.ready);
@@ -2657,11 +2698,12 @@ function renderLobby() {
   $('#pyStart').style.display = host && room.status === 'lobby' ? '' : 'none';
   $('#pyStart').disabled = !allReady; $('#pyStart').style.opacity = allReady ? 1 : 0.5;
   $('#pyStart').textContent = allReady ? `⚓ 모두 출항! (${act.length}명)` : '⚓ 모두 준비하면 출항할 수 있어요';
+  if (host) $('#pyHostBox').insertAdjacentHTML('beforeend', `<div style="font-size:13px;color:#4a6382">${(cfg.range || 'all') === 'all' ? '🔒 전체 항로: 파티원마다 담당 영역(봉인)이 정해져요.' : '전체 항로를 고르면 영역 담당(봉인)이 생겨요.'}</div>`);
   $('#pyLobbyMsg').textContent = room.status === 'play' ? '⚔️ 파티가 전투 중이에요. 판이 끝나면 대기실이 다시 열려요.' : act.length < 3 ? '👥 3~6명이 모이면 더 재밌어요. (2명 이하도 시작은 돼요)' : me.ready ? '✅ 준비 완료! 친구들을 기다려요.' : '';
 }
 function partyPrep() { // 혼자 하기와 같은 복습 관문 → 목표·예측을 거친 뒤 '준비 완료'
   const cfg = (PARTY.room && PARTY.room.cfg) || {};
-  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 5;
+  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 7;
   PARTY.prep = true; PARTY.prepRange = selRange;
   beginFlow();
 }
@@ -2673,29 +2715,46 @@ function partyPrepDone() { // goFromPredict에서 부른다
 async function partyStart() {
   const room = PARTY.room; if (!isHost() || !room || room.status !== 'lobby') return;
   const n = activeMembers(room).length;
-  try { await dbReq('PATCH', 'rooms/' + PARTY.code, { status: 'play', round: (room.round || 0) + 1, bossMax: BOSS_PER * Math.max(1, n), startAt: TS, hits: null, sos: null }); }
+  const act = activeMembers(room), roles = {};
+  if ((room.cfg || {}).range === 'all' || !(room.cfg || {}).range) DOMS.forEach((d, i) => { const u = act[i % act.length][0]; roles[u] = roles[u] ? roles[u] + ',' + d : d; });
+  try { await dbReq('PATCH', 'rooms/' + PARTY.code, { status: 'play', round: (room.round || 0) + 1, bossMax: Math.round(BOSS_PER * Math.max(1, n) * ((room.cfg || {}).round || 7) / 5), startAt: TS, hits: null, sos: null, unite: null, uniteBase: 0, roles: Object.keys(roles).length ? roles : null }); }
   catch (e) { $('#pyLobbyMsg').textContent = netErr(e); }
 }
 function partyLaunch(room) {
   PARTY.lastRound = room.round; PARTY.seenHits = new Set(Object.keys(room.hits || {})); PARTY.seenSos = {}; PARTY.handledSos = new Set(); PARTY.bossDownShown = 0;
   const cfg = room.cfg || {}, me = room.members[PARTY.uid] || {};
-  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 5; selDiff = 'normal';
+  selMode = cfg.mode || 'gem'; selRange = cfg.range || 'all'; selRound = cfg.round || 7; selDiff = 'normal';
   if (me.char && CHARS[me.char]) selChar = me.char;
   if (G && !G.over) { G.over = true; } // 혹시 혼자 하던 판이 있으면 정리
   startGame();
   G.party = { round: room.round, n: activeMembers(room).length };
-  G.stats.pHelp = 0; G.stats.pDmg = 0; G.stats.pHits = 0;
+  G.stats.pHelp = 0; G.stats.pDmg = 0; G.stats.pHits = 0; G.stats.pSeal = 0; G.stats.uOk = 0; G.stats.uAsk = 0; G.stats.uFlip = 0;
+  PARTY.phaseShown = 1; PARTY.sealShown = false; PARTY.u = null;
+  const mr = myRoles(room);
+  if (mr.length) setTimeout(() => { if (G && !G.over) { toast('🔒 내 담당: ' + mr.map((d) => DOM_NAME[d]).join('·'), '#FFCB57'); feed(`🔒 거인의 ${mr.map((d) => DOM_NAME[d]).join('·')} 봉인은 내가 풀어야 해요! (그 영역 문제 ${SEAL_N}개)`); } }, 3600);
   const pre = PARTY.pre || {};
   G.target = pre.target || null; G.predict = pre.pred ?? null;
   if (G.target) setTimeout(() => G && !G.over && feed(`🎯 목표 개념: ${CONCEPT_NAME[G.target]}`), 1200);
   setTimeout(() => G && !G.over && feed('👹 맞힌 문제만큼 안개 거인의 체력이 줄어요!'), 2400);
   $('#partyBar').style.display = 'block';
+  clearInterval(PARTY.tick);
+  PARTY.tick = setInterval(() => { if (!G || G.over || !G.party || !inParty()) { clearInterval(PARTY.tick); return; } if (PARTY.room) uniteSync(PARTY.room); }, 1000);
   partyInGame(room);
 }
-function partyBoss(room) {
+function partyBoss(room) { // 봉인이 남아 있으면 담당 밖 공격은 절반. 기록 순서(push 키)대로 계산해서 모든 기기가 같은 값을 얻는다
   room = room || PARTY.room || {};
-  const max = room.bossMax || BOSS_PER, dmg = Object.values(room.hits || {}).reduce((a, h) => a + (+h.d || 0), 0);
-  return { max, dmg, hp: Math.max(0, max - dmg), down: dmg >= max };
+  const max = room.bossMax || BOSS_PER, seals = {};
+  if (room.roles) for (const d of DOMS) seals[d] = SEAL_N;
+  let dmg = 0, plain = 0;
+  for (const key of Object.keys(room.hits || {}).sort()) {
+    const h = room.hits[key]; let d = +h.d || 0;
+    if (!h.u) plain++;
+    if (h.s && seals[h.s] > 0) seals[h.s]--;
+    else if (!h.u && Object.values(seals).some((v) => v > 0)) d /= 2;
+    dmg += d;
+  }
+  const hp = Math.max(0, Math.round(max - dmg)), ratio = hp / max;
+  return { max, dmg, hp, down: dmg >= max, seals, sealed: Object.values(seals).some((v) => v > 0), phase: ratio > 0.6 ? 1 : ratio > 0.25 ? 2 : 3, plain };
 }
 function partyInGame(room) {
   const B = partyBoss(room);
@@ -2704,6 +2763,12 @@ function partyInGame(room) {
     if (PARTY.seenHits.has(id)) continue; PARTY.seenHits.add(id);
     if (h.by !== PARTY.uid && Math.random() < 0.6) feed(`⚔️ ${h.n} · ${CONCEPT_NAME[h.k] || ''} 정답! 거인 -${h.d}`);
   }
+  if (!B.down && B.phase > (PARTY.phaseShown || 1)) {
+    PARTY.phaseShown = B.phase;
+    if (B.phase === 2) { toast('🌫️ 헷갈림 안개!', '#B7A6E8'); feed('🌫️ 거인이 안개를 뿜었어요! 이제 헷갈리는 짝을 구별하는 문제만 제대로 피해가 들어가요'); }
+    if (B.phase === 3) { toast('🛡️ 근거 갑옷!', '#FFCB57'); feed('🛡️ 거인이 근거 갑옷을 입었어요! 정답의 근거까지 골라야 피해가 들어가요'); }
+  }
+  if (room.roles && !B.sealed && !PARTY.sealShown) { PARTY.sealShown = true; feed('🔓 모든 봉인이 풀렸어요! 이제 모두의 공격이 제대로 들어가요'); }
   if (B.down && !PARTY.bossDownShown) { PARTY.bossDownShown = 1; toast('👹 안개 거인 격파!', '#FFCB57'); sfx('super'); feed('🎉 파티가 힘을 모아 안개 거인을 물리쳤어요!'); }
   // 내 SOS에 친구가 답했는지
   const now = Date.now();
@@ -2712,41 +2777,163 @@ function partyInGame(room) {
     if (so.by === PARTY.uid && so.res && !PARTY.handledSos.has(id)) {
       PARTY.handledSos.add(id);
       const p = G.player; if (!p.dead) { p.hp = p.maxhp; p.shieldT = 5; } p.ammo = Math.min(G.maxAmmo, p.ammo + 1);
-      G.helpBoost = so.k;
+      G.helpBoost = so.k; if (so.card) G.helpCard = { k: so.k, text: so.card, from: so.rn || '친구' };
       toast('💌 응원 도착!', '#FFCB57');
       feed(`💌 ${so.rn || '친구'}${josa(so.rn || '친구', '이가')} ‘${CONCEPT_NAME[so.k]}’ 문제를 풀어 응원을 보냈어요! 체력·보호막 회복`);
-      feed('🧭 다음 그 개념 문제엔 생각할 실마리가 함께 나와요');
+      feed(so.card ? `💌 실마리 카드: “${so.card}”` : '🧭 다음 그 개념 문제엔 생각할 실마리가 함께 나와요');
     }
   }
   const sosHtml = Object.entries(room.sos || {}).filter(([id, so]) => so.by !== PARTY.uid && !so.res && now - PARTY.seenSos[id] < 45000).slice(-2)
     .map(([id, so]) => `<div class="sos">🆘 <b>${esc(so.n)}</b> · ${CONCEPT_NAME[so.k]}<button data-sid="${id}">도와주기</button></div>`).join('');
   const mine = Object.values(room.sos || {}).some((so) => so.by === PARTY.uid && !so.res && now - (PARTY.seenSos[Object.keys(room.sos).find((k) => room.sos[k] === so)] || now) < 45000);
-  $('#partyBar').innerHTML = `<div style="display:flex;justify-content:space-between"><span>👹 안개 거인 ${B.down ? '격파! 🎉' : ''}</span><span>${B.hp} / ${B.max} · 파티 ${activeMembers(room).length}명</span></div><div class="bb"><i style="width:${Math.round(B.hp / B.max * 100)}%"></i></div>${mine ? '<div style="margin-top:4px;font-size:11px">📣 친구들에게 도움을 요청했어요…</div>' : ''}${sosHtml}`;
+  const n = activeMembers(room).length, mr = myRoles(room);
+  const gauge = Math.min(1, (B.plain - (room.uniteBase || 0)) / (UNITE_PER * Math.max(1, n)));
+  const sealHtml = room.roles ? `<div class="seals">${DOMS.map((d) => `<span class="${mr.includes(d) ? 'mine' : ''}">${B.seals[d] > 0 ? '🔒' : '🔓'}${DOM_NAME[d]} ${'●'.repeat(B.seals[d])}${'○'.repeat(SEAL_N - B.seals[d])}</span>`).join('')}${B.sealed ? '<span>· 봉인 중엔 공격 절반</span>' : ''}</div>` : '';
+  $('#partyBar').innerHTML = `<div style="display:flex;justify-content:space-between"><span>${B.down ? '👹 거인 격파! 🎉' : PHASE_NAME[B.phase]}</span><span>${B.hp} / ${B.max} · 파티 ${n}명</span></div><div class="bb"><i style="width:${Math.round(B.hp / B.max * 100)}%"></i></div>${sealHtml}<div style="display:flex;justify-content:space-between;font-size:11px;margin-top:3px"><span>✨ 합동 필살기</span><span>${Math.round(gauge * 100)}%</span></div><div class="gauge"><i style="width:${Math.round(gauge * 100)}%"></i></div>${mine ? '<div style="margin-top:4px;font-size:11px">📣 친구들에게 도움을 요청했어요…</div>' : ''}${sosHtml}`;
+  if (isHost() && !B.down && gauge >= 1 && (!room.unite || room.unite.stage === 'done')) uniteStart(room);
+  uniteSync(room);
   $('#partyBar').querySelectorAll('button[data-sid]').forEach((b) => b.addEventListener('click', () => {
     const so = (PARTY.room.sos || {})[b.dataset.sid]; if (!so || so.res || !G || G.over || G.quiz) return;
     G.quizCool = 0; openQuiz('help', { sid: b.dataset.sid, k: so.k, n: so.n });
   }));
 }
-function partyHit(q, Z) { // 정답 → 거인에게 피해
-  let d = 10 + (q.k === G.target ? 4 : 0) + (q.mini ? 6 : 0);
+function partyHit(q, Z, viaReason) { // 정답 → 거인에게 피해 (봉인·단계 규칙 적용)
+  const B = partyBoss(), seal = myRoles().includes(q.c) && B.seals[q.c] > 0, free = seal || Z.kind === 'help'; // 봉인 공격·친구 돕기는 안개·갑옷의 영향을 받지 않는다
+  let d = 10 + (q.k === G.target ? 4 : 0) + (q.mini ? 6 : 0), note = '';
   if (Z.kind === 'help') d *= 2;
   if (Z.hinted) d = Math.round(d / 2);
-  G.stats.pDmg += d; G.stats.pHits++;
-  dbReq('POST', `rooms/${PARTY.code}/hits`, { by: PARTY.uid, n: SAVE.nick, d, k: q.k, t: TS }).catch(() => {});
-  return ` · 👹 거인 -${d}`;
+  if (!free && !B.down && B.phase === 2 && !(q.pairs && q.pairs.length) && !q.mini) { d = Math.max(1, Math.round(d * 0.3)); note = ' (🌫️ 안개 속이라 약하게)'; }
+  if (!free && !B.down && B.phase === 3) {
+    if (viaReason) d = Math.round(d * 1.5);
+    else if (!Z.hinted && !['spirit', 'help'].includes(Z.kind) && reasonFor(q)) { Z.partyDefer = true; return ' · 🛡️ 근거까지 맞히면 거인에게 피해!'; }
+    else { d = Math.max(1, Math.round(d * 0.3)); note = ' (🛡️ 갑옷에 막혀 약하게)'; }
+  }
+  G.stats.pDmg += d; G.stats.pHits++; if (seal) G.stats.pSeal++;
+  dbReq('POST', `rooms/${PARTY.code}/hits`, { by: PARTY.uid, n: SAVE.nick, d, k: q.k, c: q.c, s: seal ? q.c : null, t: TS }).catch(() => {});
+  return seal ? ` · 🔓 ${DOM_NAME[q.c]} 봉인 한 칸!` : ` · 👹 거인 -${d}${note}`;
+}
+/* ---------- 💌 도움 실마리 카드: 그 개념에 맞는 생각 방법을 골라 보낸다 ---------- */
+function renderHelpCards() {
+  const Z = G.quiz, k = Z.payload.k;
+  if (!Z.cards) {
+    const good = pick(CONCEPT_HINT[k]);
+    const others = shuffle(Object.keys(CONCEPT_HINT).filter((x) => x !== k && CONCEPT_HINT[x])).slice(0, 2).map((x) => ({ t: CONCEPT_HINT[x][0], k: x }));
+    Z.cards = shuffle([{ t: good, k, ok: true }, ...others]);
+  }
+  const box = document.createElement('div');
+  box.innerHTML = `<div style="margin-top:8px;font-weight:900">💌 ${esc(Z.payload.n)}에게 보낼 ‘실마리 카드’를 골라요. (답이 아니라 생각하는 방법!)</div><div class="cards">${Z.cards.map((c, i) => `<button data-i="${i}">${esc(c.t)}</button>`).join('')}</div><div id="cardMsg" style="font-size:14px;font-weight:800"></div>`;
+  $('#qFb').appendChild(box);
+  box.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => {
+    const c = Z.cards[+b.dataset.i];
+    if (!c.ok) { b.classList.add('no'); b.disabled = true; $('#cardMsg').textContent = `그건 ‘${CONCEPT_NAME[c.k]}’에 쓰는 방법이에요. ‘${CONCEPT_NAME[k]}’에 맞는 걸 다시 골라 봐요.`; sfx('bad'); return; }
+    b.classList.add('ok'); box.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+    $('#cardMsg').textContent = '📨 실마리를 보냈어요! 친구의 다음 문제에 함께 떠요.'; sfx('ok');
+    Z.needCard = false; partyHelpDone(Z.payload, c.t); finishQuizUI();
+  }));
+}
+/* ---------- ✨ 합동 필살기: 모두 같은 문제 → 답 분포 → 이야기 → 다시 고르기 → 공개 ---------- */
+const U_VOTE = 20, U_TALK = 12, U_VOTE2 = 15, U_SHOW = 9;
+function uniteStart(room) {
+  if (PARTY.uniteBusy) return; PARTY.uniteBusy = true;
+  const cfg = room.cfg || {}, rng = cfg.range || 'all';
+  const pool = BANK.filter((q) => !q.mini && q.pairs && q.pairs.length && q.o.length >= 2 && q.o.length <= 4 && (rng === 'all' || q.c === rng));
+  const q = pick(pool.length ? pool : BANK.filter((x) => !x.mini && (rng === 'all' || x.c === rng)));
+  const B = partyBoss(room);
+  dbReq('PATCH', 'rooms/' + PARTY.code, { unite: { id: ((room.unite && room.unite.id) || 0) + 1, qid: q.id, stage: 'vote1' }, uniteBase: B.plain })
+    .catch(() => {}).finally(() => { PARTY.uniteBusy = false; });
+}
+function uniteVotes(u, key) { return Object.values((u && u[key]) || {}).map(Number); }
+function uniteSync(room) {
+  const u = room.unite;
+  if (!u || u.stage === 'done' || !G || G.over || !BANK_BY_ID[u.qid]) { if (G && G.uniteOpen && (!u || u.stage === 'done')) uniteClose(); return; }
+  const L = PARTY.u && PARTY.u.id === u.id ? PARTY.u : (PARTY.u = { id: u.id, stage: null, t0: 0, my1: null, my2: null, scored: false, closed: false });
+  if (L.stage !== u.stage) { L.stage = u.stage; L.t0 = performance.now(); if (!L.closed) uniteRender(room, true); }
+  else if (!L.closed) uniteRender(room, false);
+  if (isHost()) uniteHost(room, L);
+}
+function uniteHost(room, L) { // 방장 기기가 단계 진행을 맡는다
+  const u = room.unite, n = activeMembers(room).length, el = (performance.now() - L.t0) / 1000, q = BANK_BY_ID[u.qid];
+  const go = (patch) => { if (L.hostSent === u.stage) return; L.hostSent = u.stage; dbReq('PATCH', `rooms/${PARTY.code}/unite`, patch).catch(() => { L.hostSent = null; }); };
+  if (u.stage === 'vote1' && (uniteVotes(u, 'votes').length >= n || el > U_VOTE + 1)) {
+    const v = uniteVotes(u, 'votes'), split = new Set(v).size > 1 || v.length < n;
+    go({ stage: split && v.length ? 'talk' : 'reveal' });
+  } else if (u.stage === 'talk' && el > U_TALK) go({ stage: 'vote2' });
+  else if (u.stage === 'vote2' && (uniteVotes(u, 'votes2').length >= n || el > U_VOTE2 + 1)) go({ stage: 'reveal' });
+  else if (u.stage === 'reveal') {
+    if (!L.hitSent) {
+      L.hitSent = true;
+      const fin = Object.keys(Object.assign({}, u.votes || {}, u.votes2 || {})).map((id) => (u.votes2 && u.votes2[id] != null ? +u.votes2[id] : +u.votes[id]));
+      const okN = fin.filter((x) => x === q.a).length;
+      if (okN) dbReq('POST', `rooms/${PARTY.code}/hits`, { by: PARTY.uid, n: '합동 필살기', d: Math.min(60, okN * 10), k: q.k, u: 1, t: TS }).catch(() => {});
+    }
+    if (el > U_SHOW) go({ stage: 'done' });
+  }
+}
+function uniteRender(room, fresh) {
+  const u = room.unite, L = PARTY.u, q = BANK_BY_ID[u.qid], n = activeMembers(room).length;
+  if (!G.uniteOpen) { G.uniteOpen = true; G.paused = true; atkHeld = false; joy.id = null; joy.dx = joy.dy = 0; $('#unite').classList.add('on'); sfx('super'); }
+  const v1 = uniteVotes(u, 'votes'), v2 = uniteVotes(u, 'votes2');
+  const counts = (arr) => q.o.map((_, i) => arr.filter((x) => x === i).length);
+  const stageTxt = { vote1: '① 각자 고르기', talk: '② 의견이 갈렸어요! 이야기하기', vote2: '③ 다시 고르기', reveal: '④ 정답 공개' }[u.stage];
+  $('#uHead').textContent = `✨ 합동 필살기 · ${stageTxt}`;
+  $('#uQ').innerHTML = rich(q.q);
+  const voteStage = u.stage === 'vote1' || u.stage === 'vote2';
+  const myV = u.stage === 'vote1' ? L.my1 : u.stage === 'vote2' ? L.my2 : null;
+  const showCnt = u.stage === 'talk' || u.stage === 'reveal';
+  const cnt = counts(u.stage === 'reveal' && v2.length ? v2 : v1), tot = Math.max(1, (u.stage === 'reveal' && v2.length ? v2 : v1).length);
+  if (fresh || showCnt || u.stage === 'reveal') {
+    $('#uOpts').innerHTML = q.o.map((o, i) => `<button data-i="${i}" ${voteStage && myV == null ? '' : 'disabled'} class="${myV === i || (u.stage === 'talk' && L.my1 === i) ? 'pick' : ''} ${u.stage === 'reveal' && i === q.a ? 'ok' : ''}">${showCnt ? `<span class="ub" style="width:${Math.round(cnt[i] / tot * 100)}%"></span>` : ''}<span class="ut">${rich(o)}</span>${showCnt ? `<span class="uc">${cnt[i]}명</span>` : ''}</button>`).join('');
+    $('#uOpts').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => uniteVote(+b.dataset.i)));
+    if (voteStage && myV == null && fresh) { // 읽는 시간
+      $('#uOpts').querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      setTimeout(() => { if (PARTY.u === L && L.stage === u.stage && (u.stage === 'vote1' ? L.my1 : L.my2) == null) $('#uOpts').querySelectorAll('button').forEach((b) => { b.disabled = false; }); }, 1500);
+    }
+  }
+  $('#uClose').style.display = 'none';
+  const left = (T) => Math.max(0, Math.ceil(T - (performance.now() - L.t0) / 1000));
+  if (u.stage === 'vote1') $('#uInfo').innerHTML = L.my1 == null ? `파티 모두에게 같은 문제가 떴어요. <b>혼자 생각해서</b> 골라요. (⏱ ${left(U_VOTE)}초)` : `✅ 골랐어요! 친구들을 기다려요 (${v1.length}/${n})`;
+  if (u.stage === 'talk') $('#uInfo').innerHTML = `💬 <b>의견이 갈렸어요!</b> 왜 그렇게 골랐는지 옆 친구들과 <b>${left(U_TALK)}초</b> 동안 말해 보세요.<br>정답은 아직 몰라요. 곧 다시 고를 수 있어요.`;
+  if (u.stage === 'vote2') $('#uInfo').innerHTML = L.my2 == null ? `🔁 이야기를 듣고 <b>다시 골라요.</b> 생각을 바꿔도, 그대로 둬도 돼요. (⏱ ${left(U_VOTE2)}초)${L.my1 != null ? `<br>처음 고른 답: ${rich(q.o[L.my1])}` : ''}` : `✅ 골랐어요! (${v2.length}/${n})`;
+  if (u.stage === 'reveal') {
+    const fin = L.my2 != null ? L.my2 : L.my1, okN = cnt[q.a];
+    if (!L.scored) { // 내 기록에도 남긴다
+      L.scored = true; const s = G.stats, ok = fin === q.a;
+      s.asked++; s.askK[q.k] = (s.askK[q.k] || 0) + 1; pushHist(q.k, ok); s.uAsk++;
+      if (ok) { s.correct++; s.okK[q.k] = (s.okK[q.k] || 0) + 1; s.uOk++; } else { s.weak[q.k] = (s.weak[q.k] || 0) + 1; }
+      if (ok && L.my1 != null && L.my1 !== q.a) s.uFlip++;
+      persist();
+    }
+    const me = fin == null ? '⏰ 이번엔 고르지 못했어요.' : fin === q.a ? (L.my1 !== q.a && L.my1 != null ? '💬 이야기를 듣고 생각을 바꿔서 맞혔어요!' : '🎯 맞혔어요!') : '이번엔 아쉬워요. 해설을 읽어 봐요.';
+    $('#uInfo').innerHTML = `<b>${okN}명 정답 → 거인에게 ${Math.min(60, okN * 10)} 피해!</b><br>${me}<div style="margin-top:6px">${rich(q.e)}</div>`;
+    $('#uClose').style.display = '';
+  }
+}
+function uniteVote(i) {
+  const u = PARTY.room && PARTY.room.unite, L = PARTY.u; if (!u || !L) return;
+  const key = u.stage === 'vote1' ? 'votes' : u.stage === 'vote2' ? 'votes2' : null; if (!key) return;
+  if (key === 'votes') { if (L.my1 != null) return; L.my1 = i; } else { if (L.my2 != null) return; L.my2 = i; }
+  sfx('ok');
+  dbReq('PUT', `rooms/${PARTY.code}/unite/${key}/${PARTY.uid}`, i).catch(() => {});
+  uniteRender(PARTY.room, true);
+}
+function uniteClose() {
+  if (PARTY.u && PARTY.u.stage === 'reveal') PARTY.u.closed = true;
+  $('#unite').classList.remove('on');
+  if (G) { G.uniteOpen = false; G.paused = !!(G.quiz && !G.quiz.quick); G.lastT = performance.now(); }
 }
 function partySos(k) {
   if (Date.now() - PARTY.sosCool < 40000) return;
   PARTY.sosCool = Date.now();
   dbReq('POST', `rooms/${PARTY.code}/sos`, { by: PARTY.uid, n: SAVE.nick, k, t: TS }).then(() => feed(`📣 ‘${CONCEPT_NAME[k]}’에서 막혀서 친구들에게 도움을 요청했어요`)).catch(() => {});
 }
-function partyHelpDone(pl) {
-  dbReq('PATCH', `rooms/${PARTY.code}/sos/${pl.sid}`, { res: PARTY.uid, rn: SAVE.nick }).then(() => { if (G) G.stats.pHelp++; }).catch(() => feed('다른 친구가 먼저 도와줬어요. 그래도 정답 피해는 들어갔어요!'));
+function partyHelpDone(pl, card) {
+  dbReq('PATCH', `rooms/${PARTY.code}/sos/${pl.sid}`, { res: PARTY.uid, rn: SAVE.nick, card: card || null }).then(() => { if (G) G.stats.pHelp++; }).catch(() => feed('다른 친구가 먼저 도와줬어요. 그래도 정답 피해는 들어갔어요!'));
 }
 function partyFinish() {
   const s = G.stats;
   $('#partyBar').style.display = 'none';
-  const done = { round: G.party.round, c: s.correct, a: s.asked, r: s.asked ? Math.round(s.correct / s.asked * 100) : 0, h: s.pHelp || 0, d: s.pDmg || 0, tk: G.target ? CONCEPT_NAME[G.target] : '' };
+  if (G.uniteOpen) uniteClose();
+  const done = { round: G.party.round, c: s.correct, a: s.asked, r: s.asked ? Math.round(s.correct / s.asked * 100) : 0, h: s.pHelp || 0, d: s.pDmg || 0, sl: s.pSeal || 0, uo: s.uOk || 0, ua: s.uAsk || 0, uf: s.uFlip || 0, tk: G.target ? CONCEPT_NAME[G.target] : '' };
   if (inParty()) dbReq('PATCH', `rooms/${PARTY.code}/members/${PARTY.uid}`, { done, t: TS }).catch(() => {});
   PARTY.myDone = done;
   ['#againSame', '#again'].forEach((id) => { $(id).style.display = 'none'; });
@@ -2764,7 +2951,8 @@ function renderPartyResult() {
   el.innerHTML = `<div class="learnbig">${B.down ? '👹 안개 거인 격파! 파티 승리 🎉' : `👹 안개 거인 남은 체력 ${B.hp}/${B.max}`}</div>` +
     `<div class="lrow">${B.down ? '모두가 맞힌 문제로 거인을 물리쳤어요.' : '다음 판엔 서로 도와주기를 더 써 봐요. 막힌 친구의 개념을 내가 풀면 피해 2배!'}</div>` +
     rows.map(([u, m, d]) => `<div class="pym"><img src="${SVG_URL[m.char] || SVG_URL[CHAR_IDS[0]]}" alt=""><span>${esc(m.nick)}${u === PARTY.uid ? ' (나)' : ''}${u === mvpH ? ' 🤝도움왕' : ''}${u === mvpD ? ' ⚔️최다 피해' : ''}${u === mvpR ? ' 🎯정확왕' : ''}</span>` +
-      `<span class="st">${d ? `${d.c}/${d.a} (${d.r}%) · 도움 ${d.h} · 피해 ${d.d}` : '⏳ 아직 싸우는 중'}</span></div>`).join('');
+      `<span class="st">${d ? `${d.c}/${d.a} (${d.r}%) · 도움 ${d.h} · 피해 ${d.d}${d.sl ? ` · 🔓${d.sl}` : ''}${d.ua ? ` · ✨${d.uo}/${d.ua}` : ''}` : '⏳ 아직 싸우는 중'}</span></div>`).join('') +
+    (PARTY.myDone && PARTY.myDone.ua ? `<div class="lrow">✨ 합동 필살기 ${PARTY.myDone.uo}/${PARTY.myDone.ua} 맞힘${PARTY.myDone.uf ? ` · 💬 이야기 뒤 생각을 바꿔 맞힌 문제 ${PARTY.myDone.uf}개` : ''}</div>` : '');
 }
 
 /* ---------------- 결과 맨 위: 무엇을 익혔나 ---------------- */
@@ -3369,6 +3557,7 @@ $('#pyCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') partyJo
 $('#pyReady').addEventListener('click', partyPrep);
 $('#pyStart').addEventListener('click', partyStart);
 $('#pyLeave').addEventListener('click', () => partyLeave());
+$('#uClose').addEventListener('click', () => uniteClose());
 $('#pyBack').addEventListener('click', () => { refreshTitle(); show('scTitle'); });
 $('#rPartyLobby').addEventListener('click', async () => { if (isHost() && PARTY.room && PARTY.room.status === 'play') { try { await dbReq('PATCH', 'rooms/' + PARTY.code, { status: 'lobby' }); } catch (e) { /* 무시 */ } } openPartyScreen(); });
 $('#gNext').addEventListener('click', () => { GATE.i++; if (GATE.i < GATE.qs.length) renderGate(); else { GATE = null; showPredict(); } });
