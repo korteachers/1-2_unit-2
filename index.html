@@ -351,10 +351,9 @@ h3{margin:16px 0 8px;font-size:18px}
         <div id="pyNickMsg" style="font-size:13px;color:#e2475a;min-height:16px"></div>
         <button class="bigbtn" id="pyCreate" style="margin-top:6px">🏴 파티 만들기 (방장)</button>
         <div style="font-weight:900;margin-top:14px">또는 방 코드로 참가</div>
-        <div style="display:flex;gap:8px;margin-top:6px">
-          <input id="pyCode" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4자리 숫자" style="flex:1;min-height:52px;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:24px;font-weight:900;letter-spacing:6px;text-align:center;font-family:inherit">
-          <button class="btn2" id="pyJoin" style="width:auto;padding:0 18px;margin:0">참가</button>
-        </div>
+        <input id="pyCode" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go" maxlength="4" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="4자리 숫자" style="width:100%;box-sizing:border-box;margin-top:6px;min-height:56px;border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:26px;font-weight:900;letter-spacing:8px;text-align:center;font-family:inherit">
+        <div style="font-size:13px;color:#4a6382;margin-top:4px">4자리를 다 적으면 자동으로 참가해요.</div>
+        <button class="bigbtn" id="pyJoin" style="margin-top:6px;background:#42D6B5">🚪 참가하기</button>
         <div id="pyMsg" style="font-size:14px;margin-top:8px;min-height:18px"></div>
       </div>
     </div>
@@ -2832,8 +2831,13 @@ async function partyCreate() {
     partyMsg('잠시 뒤 다시 눌러 주세요.');
   } catch (e) { partyMsg(netErr(e)); }
 }
+let joining = false;
 async function partyJoin() {
+  if (joining || inParty()) return;
   if (checkNick(SAVE.nick || '')) return partyMsg('처음 화면에서 별명을 먼저 적어 주세요.');
+  joining = true; try { await partyJoinInner(); } finally { joining = false; }
+}
+async function partyJoinInner() {
   const code = $('#pyCode').value.replace(/\D/g, '');
   if (code.length !== 4) return partyMsg('방 코드 4자리를 적어 주세요.');
   partyMsg('방을 찾는 중…');
@@ -3789,7 +3793,15 @@ $('#pBack').addEventListener('click', () => { if (PARTY.prep) { PARTY.prep = fal
 $('#goParty').addEventListener('click', () => { const n = $('#nick').value.trim(); if (!checkNick(n)) { SAVE.nick = n; persist(); } openPartyScreen(); });
 $('#pyCreate').addEventListener('click', partyCreate);
 $('#pyJoin').addEventListener('click', partyJoin);
-$('#pyCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') partyJoin(); });
+$('#pyCode').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); $('#pyCode').blur(); partyJoin(); } });
+// 아이폰 숫자 키패드에는 엔터 키가 없다 → 4자리를 다 적으면 자동으로 참가
+$('#pyCode').addEventListener('input', () => {
+  const el = $('#pyCode');
+  const v = el.value.replace(/[０-９]/g, (d) => String.fromCharCode(d.charCodeAt(0) - 0xfee0)).replace(/\D/g, '').slice(0, 4);
+  if (el.value !== v) el.value = v;
+  if (v.length === 4) { el.blur(); partyJoin(); }
+});
+$('#pyCode').addEventListener('focus', () => setTimeout(() => $('#pyJoin').scrollIntoView({ block: 'center', behavior: 'smooth' }), 300));
 $('#pyReady').addEventListener('click', partyPrep);
 $('#pyStart').addEventListener('click', partyStart);
 $('#pyLeave').addEventListener('click', () => partyLeave());
